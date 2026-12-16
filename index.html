@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NARUTO QUIZ RACE — Carrera Shinobi del Conocimiento</title>
+<style>
+  :root {
+    --bg-dark: #080b14;
+    --bg-panel: #111626;
+    --bg-card: #182036;
+    --bg-card-hover: #212c49;
+    --orange: #ff6a00;
+    --orange-glow: #ff9a1f;
+    --gold: #ffd000;
+    --cyan: #00d4ff;
+    --crimson: #ff2a4b;
+    --green: #16e07b;
+    --purple: #a855f7;
+    --text: #f3f6ff;
+    --muted: #93a3c7;
+    --border: rgba(255, 255, 255, 0.11);
+    --radius: 14px;
+    --shadow: 0 14px 40px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0c1020; }
+  ::-webkit-scrollbar-thumb { background: #2c385a; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+
+  .screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ==================== GLOBAL BUTTONS & INPUTS ==================== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.18s ease, border-color 0.18s ease;
+    text-transform: uppercase;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--bg-card-hover);
+    border-color: rgba(255,255,255,0.28);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+  }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #ff5500, #ff9900);
+    border-color: #ffb84d;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    box-shadow: 0 8px 28px rgba(255, 106, 0, 0.42);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff6a00, #ffb300);
+    box-shadow: 0 12px 34px rgba(255, 120, 0, 0.62);
+  }
+
+  .btn-cyan {
+    background: linear-gradient(135deg, #0088cc, #00d4ff);
+    border-color: #7ee8ff;
+    color: #031320;
+    box-shadow: 0 6px 24px rgba(0, 212, 255, 0.32);
+  }
+  .btn-cyan:hover:not(:disabled) {
+    background: linear-gradient(135deg, #00a2e8, #38e2ff);
+    box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+  }
+
+  .btn-green {
+    background: linear-gradient(135deg, #0fa85a, #16e07b);
+    border-color: #7effbf;
+    color: #031a0f;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #b8122d, #ff2a4b);
+    border-color: #ff7a8f;
+    color: #fff;
+  }
+  .btn-sm { padding: 7px 14px; font-size: 0.8rem; border-radius: 9px; }
+  .btn-lg { padding: 16px 32px; font-size: 1.12rem; border-radius: 14px; }
+
+  input[type="text"], select {
+    background: #0d1221;
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255,106,0,0.22);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ==================== MENU SCREEN ==================== */
+  #screen-menu {
+    justify-content: center; align-items: center;
+    overflow: hidden;
+  }
+  #menu-bg-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+  .menu-hero {
+    position: relative; z-index: 2;
+    max-width: 960px; width: 92%;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 36px 28px;
+    background: rgba(11, 15, 28, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 136, 0, 0.35);
+    border-radius: 26px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(255, 106, 0, 0.08);
+  }
+  .konoha-emblem {
+    width: 72px; height: 72px; margin-bottom: 12px;
+    filter: drop-shadow(0 0 18px rgba(255,130,0,0.85));
+    animation: floatY 3.2s ease-in-out infinite;
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .game-title {
+    font-size: clamp(2.4rem, 6.2vw, 4.4rem);
+    font-weight: 950;
+    letter-spacing: 2px;
+    line-height: 1.02;
+    background: linear-gradient(180deg, #fff5c0 0%, #ffc400 38%, #ff6a00 72%, #d91e18 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 5px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 25px rgba(255,106,0,0.5));
+    margin-bottom: 8px;
+  }
+  .game-subtitle {
+    font-size: clamp(0.95rem, 2vw, 1.18rem);
+    color: #d6e2ff;
+    max-width: 650px;
+    margin-bottom: 24px;
+    line-height: 1.45;
+  }
+  .menu-showcase-canvas {
+    width: 100%; max-width: 760px; height: 112px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(7, 10, 20, 0.72);
+    margin-bottom: 24px;
+  }
+  .menu-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 14px;
+    width: 100%; max-width: 680px;
+  }
+  .menu-actions .btn-lg { width: 100%; padding: 16px 18px; }
+  .menu-footer-pills {
+    margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .pill-info {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.78rem; color: var(--muted); font-weight: 600;
+  }
+
+  /* ==================== SETUP & LOBBY SCREEN ==================== */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 14px 22px;
+    background: rgba(12, 16, 30, 0.94);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30;
+    backdrop-filter: blur(10px);
+  }
+  .topbar-title {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 1.25rem; font-weight: 900; letter-spacing: 0.6px;
+  }
+  .topbar-title span {
+    background: linear-gradient(90deg, #ffd000, #ff6a00);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .setup-container {
+    max-width: 1320px; width: 100%; margin: 0 auto;
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .panel-header h2 {
+    font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 8px;
+    color: #fff;
+  }
+
+  /* Multiplayer Room Bar */
+  .room-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    background: linear-gradient(135deg, rgba(0, 140, 220, 0.16), rgba(168, 85, 247, 0.14));
+    border: 1px solid rgba(0, 212, 255, 0.35);
+    border-radius: 16px; padding: 16px 20px;
+  }
+  .room-code-box {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #070b15; border: 2px dashed var(--cyan);
+    padding: 8px 16px; border-radius: 12px;
+    font-family: monospace; font-size: 1.35rem; font-weight: 900; color: var(--cyan);
+    letter-spacing: 3px;
+  }
+
+  /* Player Slots */
+  .player-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .player-slot {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .player-slot.selected-slot {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.28), 0 10px 26px rgba(0,0,0,0.45);
+    background: #1f2944;
+  }
+  .slot-top {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slot-avatar {
+    width: 62px; height: 62px; border-radius: 12px;
+    background: #0c1020; border: 2px solid rgba(255,255,255,0.16);
+    flex-shrink: 0;
+  }
+  .slot-meta { flex: 1; min-width: 0; }
+  .slot-meta input {
+    width: 100%; padding: 6px 10px; font-size: 0.88rem; margin-bottom: 5px;
+  }
+  .slot-char-name {
+    font-size: 0.82rem; font-weight: 800; color: var(--gold);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .slot-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .ready-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .ready-pill.is-ready { background: rgba(22,224,123,0.18); color: var(--green); border-color: var(--green); }
+  .ready-pill.not-ready { background: rgba(255,170,0,0.15); color: #ffb84d; border-color: #ffb84d; }
+
+  /* Character Roster Grid */
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .char-card {
+    background: #131a2d;
+    border: 2px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .char-card:hover:not(.char-locked) {
+    transform: translateY(-3px);
+    background: #1d2744;
+    border-color: rgba(255,255,255,0.34);
+  }
+  .char-card.char-picked {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(255,208,0,0.28);
+  }
+  .char-card.char-locked {
+    opacity: 0.42; cursor: not-allowed; filter: grayscale(0.5);
+  }
+  .char-card canvas {
+    width: 68px; height: 68px; margin-bottom: 4px;
+  }
+  .char-card-name { font-size: 0.84rem; font-weight: 800; line-height: 1.15; }
+  .char-card-ability {
+    font-size: 0.69rem; color: var(--cyan); margin-top: 3px; line-height: 1.2;
+  }
+  .char-owner-tag {
+    position: absolute; top: 6px; right: 6px;
+    font-size: 0.65rem; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    background: var(--orange); color: #fff;
+  }
+
+  /* Maps Grid */
+  .maps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .map-card {
+    background: #131a2d;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex; flex-direction: column;
+  }
+  .map-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.32); }
+  .map-card.selected-map {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.3), 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .map-preview-canvas {
+    width: 100%; height: 112px; display: block;
+    background: #0a0e1a;
+  }
+  .map-card-body {
+    padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1;
+  }
+  .map-card-title { font-size: 0.96rem; font-weight: 900; }
+  .map-card-desc { font-size: 0.77rem; color: var(--muted); line-height: 1.35; }
+
+  /* Rules Grid */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .rule-box {
+    background: #131a2d; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 13px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .rule-box label {
+    font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cat-pill {
+    padding: 7px 12px; border-radius: 10px;
+    background: #0c1120; border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted); font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .cat-pill.active {
+    background: rgba(255, 106, 0, 0.22);
+    border-color: var(--orange);
+    color: #fff;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer;
+  }
+  .toggle-row input { width: 18px; height: 18px; accent-color: var(--orange); cursor: pointer; }
+
+  /* ==================== RACE GAMEPLAY SCREEN ==================== */
+  #screen-game {
+    height: 100vh; max-height: 100vh;
+    overflow: hidden;
+    background: #060911;
+  }
+  .game-hud-top {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 16px;
+    background: rgba(10, 14, 26, 0.96);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .hud-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hud-chip {
+    background: #141c31; border: 1px solid rgba(255,255,255,0.12);
+    padding: 5px 11px; border-radius: 10px;
+    font-size: 0.8rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  .track-wrapper {
+    position: relative;
+    flex: 1 1 46%;
+    min-height: 220px;
+    width: 100%;
+    overflow: hidden;
+    border-bottom: 2px solid rgba(255, 106, 0, 0.45);
+  }
+  #race-canvas {
+    width: 100%; height: 100%; display: block;
+  }
+  .track-flash {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .track-flash.flash-green { background: radial-gradient(circle, rgba(22,224,123,0.34), transparent 72%); opacity: 1; }
+  .track-flash.flash-red { background: radial-gradient(circle, rgba(255,42,75,0.36), transparent 72%); opacity: 1; }
+  .track-flash.flash-chakra { background: radial-gradient(circle, rgba(0,212,255,0.42), rgba(255,154,31,0.22) 60%, transparent 80%); opacity: 1; }
+
+  /* Bottom Quiz + Scoreboard Dock */
+  .quiz-dock {
+    flex: 0 0 auto;
+    background: linear-gradient(180deg, #0f1527 0%, #090d19 100%);
+    padding: 10px 16px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+    max-height: 53vh;
+    overflow-y: auto;
+  }
+
+  .mini-scoreboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 8px;
+  }
+  .score-card {
+    background: #141b30;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 11px;
+    padding: 6px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: all 0.2s;
+  }
+  .score-card.active-turn {
+    border-color: var(--gold);
+    background: #1d2642;
+    box-shadow: 0 0 18px rgba(255, 208, 0, 0.24);
+  }
+  .score-card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 0.8rem; font-weight: 800;
+  }
+  .score-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .score-bar-bg {
+    height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 99px; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Question Area */
+  .question-panel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    background: #141c33;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 11px 14px;
+  }
+  .q-meta-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: clamp(0.96rem, 1.8vw, 1.16rem);
+    font-weight: 800; line-height: 1.32; color: #fff;
+  }
+  .q-hint-box {
+    margin-top: 6px; padding: 6px 10px; border-radius: 8px;
+    background: rgba(0, 212, 255, 0.12); border: 1px solid rgba(0,212,255,0.4);
+    font-size: 0.8rem; color: #9beeff; font-weight: 600;
+    display: none;
+  }
+
+  /* Circular Timer */
+  .timer-wrap {
+    position: relative; width: 68px; height: 68px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .timer-wrap svg { transform: rotate(-90deg); width: 68px; height: 68px; }
+  .timer-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 6; }
+  .timer-fg { fill: none; stroke: var(--green); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.2s linear, stroke 0.25s; }
+  .timer-num {
+    position: absolute; font-size: 1.25rem; font-weight: 900; color: #fff;
+  }
+  .timer-danger .timer-num { color: var(--crimson); animation: pulse 0.55s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .opt-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 13px;
+    background: #17213b;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.92rem; font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: #213055;
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-key {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 900; flex-shrink: 0;
+  }
+  .opt-btn.opt-correct {
+    background: rgba(22, 224, 123, 0.24) !important;
+    border-color: var(--green) !important;
+    box-shadow: 0 0 18px rgba(22,224,123,0.35);
+  }
+  .opt-btn.opt-wrong {
+    background: rgba(255, 42, 75, 0.24) !important;
+    border-color: var(--crimson) !important;
+  }
+  .opt-btn.opt-eliminated {
+    opacity: 0.22; text-decoration: line-through; pointer-events: none;
+  }
+
+  .action-footer-row {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .ability-btn {
+    background: linear-gradient(135deg, #4b1d96, #9333ea);
+    border: 1px solid #c084fc;
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(147, 51, 234, 0.35);
+  }
+  .ability-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #5b21b6, #a855f7);
+    box-shadow: 0 6px 24px rgba(168, 85, 247, 0.55);
+  }
+  .feedback-strip {
+    flex: 1; min-width: 200px;
+    padding: 7px 12px; border-radius: 10px;
+    font-size: 0.82rem; font-weight: 700;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .feedback-strip.fb-ok { background: rgba(22,224,123,0.14); border-color: var(--green); color: #b8ffda; }
+  .feedback-strip.fb-bad { background: rgba(255,42,75,0.16); border-color: var(--crimson); color: #ffc2cc; }
+
+  /* ==================== VICTORY SCREEN ==================== */
+  #screen-victory {
+    align-items: center; justify-content: flex-start;
+    padding: 20px;
+    background: radial-gradient(circle at top, #1d1438 0%, #070a14 70%);
+    overflow-y: auto;
+  }
+  .victory-card {
+    max-width: 960px; width: 100%;
+    background: rgba(15, 20, 38, 0.92);
+    border: 2px solid rgba(255, 208, 0, 0.5);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.75), 0 0 45px rgba(255,153,0,0.2);
+  }
+  #victory-canvas {
+    width: 100%; height: 290px; display: block;
+    background: #0b0e1c;
+    border-bottom: 2px solid rgba(255,208,0,0.35);
+  }
+  .victory-body {
+    padding: 22px 26px 28px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .winner-headline { text-align: center; }
+  .winner-headline h1 {
+    font-size: clamp(1.7rem, 4vw, 2.7rem); font-weight: 950;
+    background: linear-gradient(90deg, #fff3b0, #ffd000, #ff7b00);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .winner-headline p { color: var(--muted); font-size: 0.96rem; margin-top: 4px; }
+
+  .standings-table {
+    width: 100%; border-collapse: collapse;
+    background: #101629; border-radius: 14px; overflow: hidden;
+  }
+  .standings-table th, .standings-table td {
+    padding: 11px 12px; text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.88rem;
+  }
+  .standings-table th {
+    background: #18213d; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .standings-table tr:first-child td { background: rgba(255, 208, 0, 0.08); font-weight: 800; }
+
+  /* ==================== ENCYCLOPEDIA & MODAL ==================== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(4, 6, 14, 0.82);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+    background: var(--bg-panel);
+    border: 1px solid rgba(255,136,0,0.4);
+    border-radius: 20px; padding: 24px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.8);
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #141c33; border: 1px solid var(--orange);
+    color: #fff; padding: 10px 20px; border-radius: 12px;
+    font-size: 0.88rem; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    .menu-actions { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    .question-panel { grid-template-columns: 1fr; }
+    .timer-wrap { margin: 0 auto; }
+    .setup-container { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="menu-bg-canvas"></canvas>
+
+<!-- ===================== 1. MAIN MENU SCREEN ===================== -->
+<section id="screen-menu" class="screen active">
+  <div class="menu-hero">
+    <svg class="konoha-emblem" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="46" fill="rgba(255,106,0,0.16)" stroke="#ff8c1a" stroke-width="4"/>
+      <path d="M55 24 C34 24, 24 44, 34 61 C42 74, 62 72, 68 58 C73 46, 63 36, 52 38 C43 40, 41 51, 49 55 C54 57, 59 52, 56 47" stroke="#ffd000" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M68 58 L82 40 L72 64 Z" fill="#ff6a00"/>
+      <path d="M34 61 L20 75 L39 70 Z" fill="#ffd000"/>
+    </svg>
+    <div class="game-title">NARUTO QUIZ RACE</div>
+    <p class="game-subtitle">
+      Carrera shinobi multijugador de alta velocidad. Elige tu ninja favorito, domina los 5 escenarios legendarios, desata habilidades de chakra y alcanza la meta respondiendo preguntas de conocimiento.
+    </p>
+    <canvas id="menu-showcase-canvas" class="menu-showcase-canvas"></canvas>
+    <div class="menu-actions">
+      <button class="btn btn-primary btn-lg" id="btn-play-local">🔥 Carrera Local / Bots IA</button>
+      <button class="btn btn-cyan btn-lg" id="btn-play-multi">🌐 Sala Multijugador (Código)</button>
+      <button class="btn btn-lg" id="btn-open-encyclopedia">🥷 Enciclopedia Shinobi</button>
+      <button class="btn btn-lg" id="btn-open-settings">🔊 Audio y Controles</button>
+    </div>
+    <div class="menu-footer-pills">
+      <span class="pill-info">🥷 12 Personajes Animados</span>
+      <span class="pill-info">🗺️ 5 Mapas Legendarios</span>
+      <span class="pill-info">⚡ 12 Habilidades Ninja</span>
+      <span class="pill-info">📚 160 Preguntas Únicas</span>
+      <span class="pill-info" id="net-status-pill">🔌 Modo Offline + Multi-Pestaña Listo</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. SETUP & MULTIPLAYER LOBBY SCREEN ===================== -->
+<section id="screen-setup" class="screen">
+  <header class="topbar">
+    <div class="topbar-title">
+      <button class="btn btn-sm" id="btn-back-menu">⬅ Menú</button>
+      <span>NARUTO QUIZ RACE</span>
+      <span class="badge" id="setup-mode-badge" style="background:rgba(255,106,0,0.2);color:#ff9a1f;border:1px solid #ff6a00;">MODO LOCAL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-sm" id="btn-toggle-music-setup">🎵 Música: ON</button>
+      <button class="btn btn-primary" id="btn-start-race-top">⚡ ¡INICIAR CARRERA!</button>
+    </div>
+  </header>
+
+  <div class="setup-container">
+    <!-- MULTIPLAYER ROOM CONTROLS (shown in Online / Multi-tab mode) -->
+    <div id="multiplayer-room-panel" class="room-bar" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-weight:900;font-size:1.05rem;color:var(--cyan);">🌐 SALA MULTIJUGADOR EN TIEMPO REAL</div>
+        <div id="room-transport-info" style="font-size:0.8rem;color:var(--muted);">
+          Crea una sala y abre otra pestaña con este mismo HTML (o conecta al servidor Express + Socket.IO) para competir en vivo.
+        </div>
+      </div>
+      <div id="room-join-create-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="text" id="input-my-name" placeholder="Tu nombre ninja" value="Shinobi" maxlength="16" style="width:155px;" />
+        <button class="btn btn-cyan" id="btn-create-room">✨ Crear Sala</button>
+        <input type="text" id="input-room-code" placeholder="CÓDIGO" maxlength="8" style="width:118px;text-transform:uppercase;text-align:center;letter-spacing:2px;" />
+        <button class="btn btn-green" id="btn-join-room">🚪 Unirse</button>
+      </div>
+      <div id="room-active-controls" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
+        <div class="room-code-box" id="display-room-code">------</div>
+        <button class="btn btn-sm" id="btn-copy-code">📋 Copiar Código</button>
+        <button class="btn btn-sm btn-green" id="btn-toggle-my-ready">✅ Marcar Listo</button>
+        <button class="btn btn-sm btn-danger" id="btn-leave-room">Salir Sala</button>
+      </div>
+    </div>
+
+    <!-- PANEL 1: PLAYERS & CHARACTER SELECTION -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🥷 1. CORREDORES Y SELECCIÓN DE PERSONAJES</h2>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+          <div id="player-count-control" style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:0.82rem;color:var(--muted);font-weight:800;">JUGADORES:</span>
+            <button class="btn btn-sm count-btn" data-count="2">2</button>
+            <button class="btn btn-sm count-btn" data-count="3">3</button>
+            <button class="btn btn-sm count-btn" data-count="4">4</button>
+          </div>
+          <label class="toggle-row" style="font-size:0.82rem;">
+            <input type="checkbox" id="chk-allow-dupes" />
+            <span>Permitir personajes duplicados</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="player-slots" id="player-slots-container"></div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        👆 Haz clic en un jugador arriba y luego elige su personaje del universo Naruto (haz clic en «Listo» para confirmar):
+      </div>
+      <div class="roster-grid" id="roster-grid"></div>
+    </div>
+
+    <!-- PANEL 2: 5 MAPS SELECTION -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🗺️ 2. SELECCIÓN DE ESCENARIO Y DIFICULTAD</h2>
+        <span style="font-size:0.82rem;color:var(--muted);">Cada mapa modifica la ambientación, obstáculos, música y nivel de preguntas.</span>
+      </div>
+      <div class="maps-grid" id="maps-grid"></div>
+    </div>
+
+    <!-- PANEL 3: MATCH RULES CONFIGURATION -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>⚙️ 3. CONFIGURACIÓN DE LA PARTIDA</h2>
+        <button class="btn btn-sm" id="btn-reset-rules">↺ Valores Recomendados del Mapa</button>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-box">
+          <label for="sel-goal-points">🏁 Puntos para Ganar (Meta)</label>
+          <select id="sel-goal-points">
+            <option value="50">50 Puntos (Carrera Relámpago)</option>
+            <option value="100" selected>100 Puntos (Estándar)</option>
+            <option value="150">150 Puntos (Desafío Chunin)</option>
+            <option value="200">200 Puntos (Maratón Jonin)</option>
+            <option value="300">300 Puntos (Guerra Shinobi)</option>
+          </select>
+        </div>
+
+        <div class="rule-box">
+          <label for="sel-time-limit">⏱️ Tiempo por Pregunta</label>
+          <select id="sel-time-limit">
+            <option value="10">10 segundos (Extremo)</option>
+            <option value="15">15 segundos (Rápido)</option>
+            <option value="20" selected>20 segundos (Equilibrado)</option>
+            <option value="30">30 segundos (Cómodo)</option>
+            <option value="45">45 segundos (Relajado)</option>
+            <option value="60">60 segundos (Academia)</option>
+          </select>
+        </div>
+
+        <div class="rule-box">
+          <label for="sel-difficulty">🔥 Dificultad de Preguntas</label>
+          <select id="sel-difficulty">
+            <option value="map" selected>Adaptada al Mapa Seleccionado</option>
+            <option value="1">Principiante (5 pts)</option>
+            <option value="2">Amateur (10 pts)</option>
+            <option value="3">Intermedio (15 pts)</option>
+            <option value="4">Profesional (20 pts)</option>
+            <option value="5">Experto (25 pts)</option>
+            <option value="mixed">Mixta (5 a 25 pts aleatorios)</option>
+          </select>
+        </div>
+
+        <div class="rule-box">
+          <label>📚 Categorías Activas</label>
+          <div class="cat-pills" id="category-pills">
+            <button type="button" class="cat-pill active" data-cat="Matemáticas">📐 Matemáticas</button>
+            <button type="button" class="cat-pill active" data-cat="Geografía">🌍 Geografía</button>
+            <button type="button" class="cat-pill active" data-cat="Idiomas">🗣️ Idiomas</button>
+            <button type="button" class="cat-pill active" data-cat="Ciencias">🔬 Ciencias</button>
+          </div>
+        </div>
+
+        <div class="rule-box">
+          <label>⚡ Reglas Especiales</label>
+          <label class="toggle-row">
+            <span>Habilidades Especiales Ninja</span>
+            <input type="checkbox" id="chk-abilities" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Obstáculos Interactivos en Pista</span>
+            <input type="checkbox" id="chk-obstacles" checked />
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;justify-content:center;">
+        <button class="btn btn-primary btn-lg" id="btn-start-race-bottom" style="min-width:300px;">
+          🔥 ¡COMENZAR NARUTO QUIZ RACE! 🔥
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. RACE GAMEPLAY SCREEN ===================== -->
+<section id="screen-game" class="screen">
+  <div class="game-hud-top">
+    <div class="hud-group">
+      <div class="hud-chip" style="border-color:var(--orange);color:#ffb366;">🗺️ <span id="hud-map-name">Academia Ninja</span></div>
+      <div class="hud-chip">🔄 Ronda <span id="hud-round">1</span></div>
+      <div class="hud-chip">🏁 Meta: <span id="hud-goal">100</span> pts</div>
+      <div class="hud-chip" id="hud-room-chip" style="display:none;border-color:var(--cyan);color:var(--cyan);">🌐 Sala: <span id="hud-room-code"></span></div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm" id="btn-game-music">🎵 Música</button>
+      <button class="btn btn-sm" id="btn-game-sfx">🔊 SFX</button>
+      <button class="btn btn-sm btn-danger" id="btn-exit-race">✖ Salir</button>
+    </div>
+  </div>
+
+  <!-- ANIMATED RACE TRACK CANVAS -->
+  <div class="track-wrapper">
+    <canvas id="race-canvas"></canvas>
+    <div class="track-flash" id="track-flash"></div>
+  </div>
+
+  <!-- COMPACT INTERACTIVE QUIZ & SCOREBOARD DOCK -->
+  <div class="quiz-dock">
+    <div class="mini-scoreboard" id="mini-scoreboard"></div>
+
+    <div class="question-panel">
+      <div>
+        <div class="q-meta-row">
+          <span class="badge" id="q-turn-badge" style="background:#ff6a00;color:#fff;">TURNO DE NARUTO</span>
+          <span class="badge" id="q-cat-badge" style="background:rgba(0,212,255,0.18);color:var(--cyan);border:1px solid var(--cyan);">CIENCIAS</span>
+          <span class="badge" id="q-pts-badge" style="background:rgba(255,208,0,0.18);color:var(--gold);border:1px solid var(--gold);">+15 PTS • AVANCE RÁPIDO</span>
+        </div>
+        <div class="q-text" id="q-text">Preparando pregunta shinobi...</div>
+        <div class="q-hint-box" id="q-hint-box"></div>
+      </div>
+
+      <div class="timer-wrap" id="timer-wrap">
+        <svg viewBox="0 0 72 72">
+          <circle class="timer-bg" cx="36" cy="36" r="30"></circle>
+          <circle class="timer-fg" id="timer-circle" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-num" id="timer-num">20</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="action-footer-row">
+      <button class="btn ability-btn" id="btn-use-ability">⚡ Usar Habilidad Ninja</button>
+      <div class="feedback-strip" id="feedback-strip">
+        <span id="feedback-text">Responde rápido usando clic o las teclas 1-4. Pulsa E para activar tu jutsu.</span>
+        <button class="btn btn-sm btn-primary" id="btn-next-turn" style="display:none;">Siguiente ➡</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. VICTORY SCREEN ===================== -->
+<section id="screen-victory" class="screen">
+  <div class="victory-card">
+    <canvas id="victory-canvas"></canvas>
+    <div class="victory-body">
+      <div class="winner-headline">
+        <div class="badge" style="background:rgba(255,208,0,0.2);color:var(--gold);border:1px solid var(--gold);margin-bottom:8px;">🏆 CAMPEÓN DE LA CARRERA SHINOBI 🏆</div>
+        <h1 id="victory-winner-name">¡NARUTO UZUMAKI GANA!</h1>
+        <p id="victory-subtitle">Cruzó la línea de meta en Academia Ninja con 100 puntos.</p>
+      </div>
+
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>Pos.</th>
+            <th>Jugador</th>
+            <th>Personaje</th>
+            <th>Puntos</th>
+            <th>Aciertos</th>
+            <th>Fallos</th>
+            <th>Precisión</th>
+          </tr>
+        </thead>
+        <tbody id="victory-standings-body"></tbody>
+      </table>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px;">
+        <button class="btn btn-primary btn-lg" id="btn-rematch">🔄 Volver a Jugar (Revancha)</button>
+        <button class="btn btn-cyan btn-lg" id="btn-victory-config">🗺️ Cambiar Mapa / Config</button>
+        <button class="btn btn-lg" id="btn-victory-menu">🏠 Menú Principal</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ENCYCLOPEDIA MODAL ===================== -->
+<div class="modal-backdrop" id="modal-encyclopedia">
+  <div class="modal-box" style="max-width:920px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="color:var(--gold);">🥷 ENCICLOPEDIA SHINOBI — PERSONAJES Y ANIMACIONES</h2>
+      <button class="btn btn-sm btn-danger" id="btn-close-encyclopedia">✖ Cerrar</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <span style="font-size:0.82rem;color:var(--muted);align-self:center;font-weight:700;">Probar animación:</span>
+      <button class="btn btn-sm btn-cyan enc-anim-btn" data-anim="idle">Espera</button>
+      <button class="btn btn-sm enc-anim-btn" data-anim="run">Carrera Ninja</button>
+      <button class="btn btn-sm enc-anim-btn" data-anim="victory">Victoria</button>
+      <button class="btn btn-sm enc-anim-btn" data-anim="defeat">Derrota</button>
+    </div>
+    <div id="encyclopedia-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;"></div>
+  </div>
+</div>
+
+<!-- ===================== SETTINGS & CONTROLS MODAL ===================== -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal-box" style="max-width:540px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 style="color:var(--orange);">🔊 AUDIO, CONTROLES Y REGLAS</h2>
+      <button class="btn btn-sm btn-danger" id="btn-close-settings">✖ Cerrar</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:0.9rem;">
+      <label class="toggle-row">
+        <span>🎵 Música ambiental japonesa por mapa</span>
+        <input type="checkbox" id="set-music" checked />
+      </label>
+      <label class="toggle-row">
+        <span>🔊 Efectos de sonido (Jutsu, acierto, fallo, victoria)</span>
+        <input type="checkbox" id="set-sfx" checked />
+      </label>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <span style="font-weight:700;">Volumen Maestro: <span id="vol-label">65%</span></span>
+        <input type="range" id="set-volume" min="0" max="100" value="65" style="accent-color:var(--orange);" />
+      </div>
+      <hr style="border-color:rgba(255,255,255,0.1);" />
+      <div>
+        <div style="font-weight:800;color:var(--cyan);margin-bottom:6px;">⌨️ Atajos de Teclado en Carrera</div>
+        <ul style="padding-left:18px;line-height:1.65;color:#d0dcff;">
+          <li><b>Teclas 1, 2, 3, 4</b>: Seleccionar alternativa A, B, C o D.</li>
+          <li><b>Tecla E</b>: Activar Habilidad Especial Ninja del turno.</li>
+          <li><b>Tecla M</b>: Silenciar / Activar música.</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight:800;color:var(--gold);margin-bottom:6px;">🏁 Sistema de Avance por Puntos</div>
+        <div style="color:#d0dcff;line-height:1.55;">
+          5 pts (Corto) • 10 pts (Normal) • 15 pts (Rápido) • 20 pts (Especial) • 25 pts (Avance Máximo con estela de chakra).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Optional Socket.IO script (auto-activates when hosted on Express + Socket.IO server, silently ignored offline) -->
+<script src="/socket.io/socket.io.js" onerror="window.__OFFLINE_HTML__=true;"></script>
+
+<script>
+(() => {
+  "use strict";
+
+  // Polyfill roundRect for 100% browser compatibility
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      r = Math.min(r || 0, w / 2, h / 2);
+      this.beginPath();
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // =========================================================================
+  // 1. MASTER DATA: 12 NARUTO CHARACTERS, 5 MAPS & 160 VERIFIED QUESTIONS
+  // =========================================================================
+  const CHARACTERS = [
+    {
+      id: "naruto", name: "Naruto Uzumaki", title: "Héroe de Konoha",
+      color: "#ff7a00", accent: "#ffd000", hair: "#ffd426", hairStyle: "spiky",
+      outfit: "#ff6600", pants: "#1c2233", headband: "#1a2847", skin: "#ffdbb5",
+      eyeColor: "#1d9bf0", whiskers: true, cloak: null, accessory: "rasengan",
+      ability: { name: "Modo Chakra Kyūbi", icon: "🦊", uses: 2, type: "boost_on_correct", bonus: 10, desc: "Si aciertas este turno, obtienes +10 pts extra de avance dorado." }
+    },
+    {
+      id: "sasuke", name: "Sasuke Uchiha", title: "Vengador del Sharingan",
+      color: "#4f6dff", accent: "#e50914", hair: "#15192b", hairStyle: "duckbutt",
+      outfit: "#e6ecf7", pants: "#2b3556", headband: "#182038", skin: "#fce0c8",
+      eyeColor: "#e50914", sharingan: true, cloak: "rope", accessory: "chidori",
+      ability: { name: "Sharingan", icon: "👁️", uses: 2, type: "eliminate_hint", eliminate: 2, desc: "Elimina 2 opciones incorrectas y revela la pista oculta." }
+    },
+    {
+      id: "sakura", name: "Sakura Haruno", title: "Puño de Fuerza Monstruosa",
+      color: "#ff4f9a", accent: "#ff99c8", hair: "#ff77b7", hairStyle: "bob",
+      outfit: "#d91e48", pants: "#26283b", headband: "#c9183a", skin: "#ffe0c9",
+      eyeColor: "#18b862", cloak: null, accessory: "cherry",
+      ability: { name: "Fuerza Shannaro", icon: "🌸", uses: 1, type: "double_smash", desc: "Duplica los puntos de esta pregunta al acertar y destroza obstáculos." }
+    },
+    {
+      id: "kakashi", name: "Kakashi Hatake", title: "El Ninja que Copia",
+      color: "#38bdf8", accent: "#94a3b8", hair: "#dbe4f0", hairStyle: "tall_spiky",
+      outfit: "#2d5e43", pants: "#1a2235", headband: "#1b2438", skin: "#f9d6b8",
+      eyeColor: "#1e293b", mask: true, tiltBand: true, accessory: "lightning",
+      ability: { name: "Copia Ninja", icon: "⚡", uses: 2, type: "second_chance", desc: "Si fallas esta pregunta, podrás volver a intentarla una vez sin perder turno." }
+    },
+    {
+      id: "itachi", name: "Itachi Uchiha", title: "Prodigio Akatsuki",
+      color: "#dc2626", accent: "#111827", hair: "#11131d", hairStyle: "long_dark",
+      outfit: "#11131c", pants: "#0b0d14", headband: "#1a1f2e", skin: "#f7d9c4",
+      eyeColor: "#ef4444", sharingan: true, cloak: "akatsuki", accessory: "crow",
+      ability: { name: "Tsukuyomi", icon: "🌙", uses: 2, type: "freeze_hint", extraSec: 15, desc: "Ralentiza el tiempo (+15 seg) y revela la pista de la pregunta." }
+    },
+    {
+      id: "gaara", name: "Gaara", title: "Kazekage de la Arena",
+      color: "#b91c4a", accent: "#eab308", hair: "#9e1c28", hairStyle: "short_spiky",
+      outfit: "#6b152a", pants: "#2b131b", headband: null, skin: "#fae2cc",
+      eyeColor: "#38b2ac", gourd: true, kanji: "愛", accessory: "sand",
+      ability: { name: "Defensa de Arena", icon: "⏳", uses: 2, type: "shield", desc: "Escudo absoluto: incluso si fallas o se acaba el tiempo, la arena te impulsa +5 pts." }
+    },
+    {
+      id: "rocklee", name: "Rock Lee", title: "Bestia Verde de Konoha",
+      color: "#22c55e", accent: "#fb923c", hair: "#111520", hairStyle: "bowl",
+      outfit: "#16a34a", pants: "#15803d", headband: "#c81e1e", skin: "#fbd4b4",
+      eyeColor: "#0f172a", thickBrows: true, legWarmers: "#fb923c", accessory: "gates",
+      ability: { name: "Ocho Puertas Internas", icon: "🔥", uses: 2, type: "boost_on_correct", bonus: 12, desc: "Desata poder físico extremo: +12 pts adicionales al responder bien." }
+    },
+    {
+      id: "shikamaru", name: "Shikamaru Nara", title: "Estratega Brillante",
+      color: "#10b981", accent: "#334155", hair: "#161925", hairStyle: "ponytail",
+      outfit: "#2b5940", pants: "#18202c", headband: "#1e293b", skin: "#f7d6b8",
+      eyeColor: "#1e293b", cloak: null, accessory: "shadow",
+      ability: { name: "Posesión de Sombras", icon: "♟️", uses: 2, type: "time_and_elim", extraSec: 10, eliminate: 1, desc: "Estrategia IQ 200: +10 seg extra y elimina 1 opción incorrecta." }
+    },
+    {
+      id: "hinata", name: "Hinata Hyuga", title: "Princesa del Byakugan",
+      color: "#a855f7", accent: "#e9d5ff", hair: "#1e1b4b", hairStyle: "hinata_bob",
+      outfit: "#d8c8f5", pants: "#272347", headband: "#1f2438", skin: "#ffe4d1",
+      eyeColor: "#e2d9f3", byakugan: true, accessory: "lion",
+      ability: { name: "Byakugan 360°", icon: "🔮", uses: 2, type: "eliminate_hint", eliminate: 2, desc: "Visión de chakra: elimina 2 distractores y muestra la pista clave." }
+    },
+    {
+      id: "minato", name: "Minato Namikaze", title: "Relámpago Amarillo",
+      color: "#facc15", accent: "#ffffff", hair: "#ffe033", hairStyle: "minato_spiky",
+      outfit: "#f8fafc", pants: "#1e3a5f", headband: "#1d2b45", skin: "#ffddb8",
+      eyeColor: "#2563eb", cloak: "hokage", accessory: "kunai",
+      ability: { name: "Hiraishin (Teletransporte)", icon: "⚡", uses: 1, type: "boost_on_correct", bonus: 15, desc: "Dios del Trueno Volador: teletransporte masivo de +15 pts extra al acertar." }
+    },
+    {
+      id: "madara", name: "Madara Uchiha", title: "Leyenda Uchiha",
+      color: "#991b1b", accent: "#6366f1", hair: "#0d0f18", hairStyle: "wild_long",
+      outfit: "#8f141e", pants: "#181826", headband: null, skin: "#f4d5be",
+      eyeColor: "#9333ea", armor: true, sharingan: true, accessory: "susanoo",
+      ability: { name: "Susanoo Perfecto", icon: "🛡️", uses: 1, type: "susanoo", bonus: 8, desc: "Armadura divina: +8 pts al acertar y protección de arena (+5 pts) si fallas." }
+    },
+    {
+      id: "jiraiya", name: "Jiraiya", title: "Sabio de los Sapos",
+      color: "#ef4444", accent: "#e2e8f0", hair: "#f1f5f9", hairStyle: "jiraiya_wild",
+      outfit: "#b91c1c", pants: "#3f4f3c", headband: "#991b1b", skin: "#fbd5b5",
+      eyeColor: "#1e293b", faceMarks: true, scroll: true, accessory: "sage",
+      ability: { name: "Modo Sabio", icon: "🐸", uses: 2, type: "sage_mode", eliminate: 2, bonus: 5, desc: "Sabiduría del Monte Myōboku: elimina 2 opciones y suma +5 pts al acertar." }
+    }
+  ];
+
+  const MAPS = [
+    {
+      id: "academy", name: "Academia Ninja", diffLabel: "Principiante", diffNum: 1,
+      badgeColor: "#16e07b", defaultTime: 30, defaultGoal: 100,
+      desc: "Patio soleado de la Academia de Konoha con pétalos de cerezo, postes de entrenamiento y preguntas accesibles.",
+      obstacleType: "dummy", musicTempo: 128, scale: [261.6, 293.7, 329.6, 392.0, 440.0, 523.3]
+    },
+    {
+      id: "konoha", name: "Aldea Oculta de la Hoja", diffLabel: "Amateur", diffNum: 2,
+      badgeColor: "#38bdf8", defaultTime: 25, defaultGoal: 100,
+      desc: "Calles y tejados de Konoha, farolillos de Ichiraku Ramen, curvas empedradas y barreras ninja.",
+      obstacleType: "barrel", musicTempo: 138, scale: [293.7, 329.6, 392.0, 440.0, 493.9, 587.3]
+    },
+    {
+      id: "forest", name: "Bosque de la Muerte", diffLabel: "Intermedio", diffNum: 3,
+      badgeColor: "#facc15", defaultTime: 20, defaultGoal: 150,
+      desc: "Árboles colosales, puentes colgantes, niebla esmeralda, luciérnagas y trampas naturales del Examen Chunin.",
+      obstacleType: "root", musicTempo: 146, scale: [220.0, 233.1, 293.7, 329.6, 349.2, 440.0]
+    },
+    {
+      id: "valley", name: "Valle del Fin", diffLabel: "Profesional", diffNum: 4,
+      badgeColor: "#ff6a00", defaultTime: 15, defaultGoal: 150,
+      desc: "Cascadas rugientes bajo las estatuas gigantes de Hashirama y Madara. Alta tensión y preguntas difíciles.",
+      obstacleType: "rock", musicTempo: 158, scale: [196.0, 220.0, 261.6, 293.7, 329.6, 392.0]
+    },
+    {
+      id: "myoboku", name: "Monte Myōboku", diffLabel: "Experto", diffNum: 5,
+      badgeColor: "#c084fc", defaultTime: 12, defaultGoal: 200,
+      desc: "Santuario legendario del entrenamiento sabio con energía natural flotante, rocas sagradas y nivel experto.",
+      obstacleType: "toad", musicTempo: 164, scale: [246.9, 261.6, 329.6, 370.0, 392.0, 493.9]
+    }
+  ];
+
+  const QUESTION_BANK = [{"id": "M01", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuánto es 7 × 8?", "opts": ["54", "56", "64", "48"], "ans": 1, "hint": "Es uno menos que 60 y termina en 6.", "exp": "7 multiplicado por 8 es igual a 56."}, {"id": "M02", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuál es el resultado de 145 + 55?", "opts": ["190", "200", "210", "195"], "ans": 1, "hint": "45 + 55 completa una centena exacta.", "exp": "145 + 55 = 200."}, {"id": "M03", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuántos lados tiene un hexágono?", "opts": ["5", "6", "7", "8"], "ans": 1, "hint": "El prefijo 'hexa' proviene del griego y significa seis.", "exp": "Un hexágono es un polígono de 6 lados."}, {"id": "M04", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "Si tienes 36 kunais y los repartes en partes iguales entre 4 ninjas, ¿cuántos recibe cada uno?", "opts": ["8", "9", "10", "7"], "ans": 1, "hint": "Busca qué número multiplicado por 4 da 36.", "exp": "36 ÷ 4 = 9 kunais por ninja."}, {"id": "M05", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuál es la mitad de 150?", "opts": ["65", "70", "75", "80"], "ans": 2, "hint": "La mitad de 140 es 70 y la mitad de 10 es 5.", "exp": "150 ÷ 2 = 75."}, {"id": "M06", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuánto mide cada ángulo interior de un cuadrado?", "opts": ["45°", "60°", "90°", "180°"], "ans": 2, "hint": "Son ángulos rectos.", "exp": "Todos los ángulos de un cuadrado miden 90°."}, {"id": "M07", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Qué número sigue en la serie: 4, 8, 12, 16, ...?", "opts": ["18", "20", "22", "24"], "ans": 1, "hint": "Se suma 4 en cada paso.", "exp": "La secuencia avanza de 4 en 4: 16 + 4 = 20."}, {"id": "M08", "cat": "Matemáticas", "diff": 1, "pts": 5, "q": "¿Cuánto es 100 - 37?", "opts": ["63", "73", "67", "53"], "ans": 0, "hint": "37 + 3 = 40, y de 40 a 100 faltan 60.", "exp": "100 - 37 = 63."}, {"id": "M09", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuál es el valor de x en la ecuación 3x + 6 = 21?", "opts": ["3", "4", "5", "6"], "ans": 2, "hint": "Resta 6 a 21 y luego divide entre 3.", "exp": "3x = 15, por lo tanto x = 5."}, {"id": "M10", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuánto es el 25% de 240?", "opts": ["50", "60", "70", "80"], "ans": 1, "hint": "El 25% equivale a dividir entre 4.", "exp": "240 ÷ 4 = 60."}, {"id": "M11", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuál es el área de un triángulo de base 10 cm y altura 6 cm?", "opts": ["60 cm²", "30 cm²", "16 cm²", "20 cm²"], "ans": 1, "hint": "Recuerda la fórmula: (base × altura) / 2.", "exp": "(10 × 6) / 2 = 30 cm²."}, {"id": "M12", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuánto es √144?", "opts": ["11", "12", "13", "14"], "ans": 1, "hint": "Es el número de meses en un año.", "exp": "12 × 12 = 144, así que √144 = 12."}, {"id": "M13", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuál es el resultado de 2⁴ (2 elevado a la cuarta potencia)?", "opts": ["8", "12", "16", "32"], "ans": 2, "hint": "Multiplica 2 × 2 × 2 × 2.", "exp": "2⁴ = 2 × 2 × 2 × 2 = 16."}, {"id": "M14", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Qué fracción es equivalente a 0,75?", "opts": ["2/3", "3/4", "4/5", "5/8"], "ans": 1, "hint": "75 dividido entre 100 se simplifica dividiendo entre 25.", "exp": "75/100 = 3/4 = 0,75."}, {"id": "M15", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuál es el mínimo común múltiplo (MCM) de 6 y 8?", "opts": ["12", "16", "24", "48"], "ans": 2, "hint": "Múltiplos de 8: 8, 16, 24... ¿cuál es divisible por 6?", "exp": "El menor múltiplo común de 6 y 8 es 24."}, {"id": "M16", "cat": "Matemáticas", "diff": 2, "pts": 10, "q": "¿Cuánto suman los ángulos internos de cualquier triángulo?", "opts": ["90°", "180°", "270°", "360°"], "ans": 1, "hint": "Equivale a un ángulo llano.", "exp": "En geometría euclidiana, los ángulos de un triángulo suman 180°."}, {"id": "M17", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "En un triángulo rectángulo con catetos de 6 y 8, ¿cuánto mide la hipotenusa?", "opts": ["9", "10", "12", "14"], "ans": 1, "hint": "Usa el teorema de Pitágoras: √(6² + 8²).", "exp": "√(36 + 64) = √100 = 10."}, {"id": "M18", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "¿Cuál es el resultado de (5 + 3) × 2² - 10?", "opts": ["18", "22", "26", "32"], "ans": 1, "hint": "Primero el paréntesis (8), luego la potencia (4).", "exp": "8 × 4 - 10 = 32 - 10 = 22."}, {"id": "M19", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "Si lanzas un dado de 6 caras, ¿cuál es la probabilidad de sacar un número primo?", "opts": ["1/6", "1/3", "1/2", "2/3"], "ans": 2, "hint": "Los números primos del 1 al 6 son 2, 3 y 5 (el 1 no es primo).", "exp": "Hay 3 resultados favorables (2, 3, 5) de 6 posibles: 3/6 = 1/2."}, {"id": "M20", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "¿Cuál es el valor de x en 2(x - 3) = 14?", "opts": ["7", "8", "10", "11"], "ans": 2, "hint": "Divide ambos lados entre 2 primero.", "exp": "x - 3 = 7 → x = 10."}, {"id": "M21", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "¿Cuál es el perímetro aproximado de un círculo de radio 5 cm (usando π ≈ 3,14)?", "opts": ["15,7 cm", "31,4 cm", "78,5 cm", "25,0 cm"], "ans": 1, "hint": "La fórmula de la circunferencia es 2 × π × r.", "exp": "2 × 3,14 × 5 = 31,4 cm."}, {"id": "M22", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "¿Cuánto es log₁₀(1000)?", "opts": ["2", "3", "4", "10"], "ans": 1, "hint": "¿A qué potencia hay que elevar 10 para obtener 1000?", "exp": "10³ = 1000, por lo tanto log₁₀(1000) = 3."}, {"id": "M23", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "Si un artículo cuesta $80 y tiene un 15% de descuento, ¿cuál es su precio final?", "opts": ["$64", "$68", "$70", "$72"], "ans": 1, "hint": "El 10% es 8 y el 5% es 4; resta ambos.", "exp": "15% de 80 es 12; 80 - 12 = $68."}, {"id": "M24", "cat": "Matemáticas", "diff": 3, "pts": 15, "q": "¿Cuál es la mediana del conjunto {12, 4, 9, 15, 7}?", "opts": ["7", "9", "10", "12"], "ans": 1, "hint": "Ordena los números de menor a mayor y elige el central.", "exp": "Ordenados: 4, 7, 9, 12, 15. El valor central es 9."}, {"id": "M25", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuáles son las soluciones de la ecuación cuadrática x² - 5x + 6 = 0?", "opts": ["x = 1 y x = 6", "x = 2 y x = 3", "x = -2 y x = -3", "x = 2 y x = -3"], "ans": 1, "hint": "Busca dos números que sumen 5 y multiplicados den 6.", "exp": "(x - 2)(x - 3) = 0, por lo que x = 2 y x = 3."}, {"id": "M26", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuál es el valor de sen(30°) + cos(60°)?", "opts": ["0,5", "1", "√2", "√3"], "ans": 1, "hint": "Tanto sen(30°) como cos(60°) valen 1/2.", "exp": "0,5 + 0,5 = 1."}, {"id": "M27", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuál es la derivada de f(x) = 3x² + 4x - 7?", "opts": ["6x + 4", "3x + 4", "6x² + 4", "6x - 7"], "ans": 0, "hint": "Aplica la regla de la potencia: d/dx(xⁿ) = n·xⁿ⁻¹.", "exp": "f'(x) = 6x + 4."}, {"id": "M28", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿De cuántas formas diferentes se pueden ordenar 4 pergaminos en fila?", "opts": ["12", "16", "24", "32"], "ans": 2, "hint": "Calcula el factorial 4! = 4 × 3 × 2 × 1.", "exp": "4! = 24 permutaciones posibles."}, {"id": "M29", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuál es la suma de los primeros 10 números naturales (1 + 2 + ... + 10)?", "opts": ["45", "50", "55", "60"], "ans": 2, "hint": "Usa la fórmula de Gauss: n(n+1)/2.", "exp": "10 × 11 / 2 = 55."}, {"id": "M30", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "Si f(x) = 2x + 1 y g(x) = x², ¿cuánto es f(g(3))?", "opts": ["19", "49", "13", "25"], "ans": 0, "hint": "Calcula primero g(3) = 9, luego aplica f(9).", "exp": "g(3) = 9; f(9) = 2(9) + 1 = 19."}, {"id": "M31", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuál es el determinante de la matriz [[3, 2], [1, 4]]?", "opts": ["8", "10", "12", "14"], "ans": 1, "hint": "Para una matriz 2×2: (a·d) - (b·c).", "exp": "(3 × 4) - (2 × 1) = 12 - 2 = 10."}, {"id": "M32", "cat": "Matemáticas", "diff": 4, "pts": 20, "q": "¿Cuántos grados equivale π/3 radianes?", "opts": ["30°", "45°", "60°", "90°"], "ans": 2, "hint": "π radianes equivalen a 180°.", "exp": "180° / 3 = 60°."}, {"id": "M33", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es el valor de la integral definida ∫₀² 3x² dx?", "opts": ["4", "6", "8", "12"], "ans": 2, "hint": "La antiderivada de 3x² es x³.", "exp": "[x³] de 0 a 2 = 2³ - 0³ = 8."}, {"id": "M34", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "En números complejos, ¿a qué es igual i³ (siendo i = √-1)?", "opts": ["1", "-1", "i", "-i"], "ans": 3, "hint": "Recuerda que i² = -1, multiplica por i.", "exp": "i³ = i² · i = -1 · i = -i."}, {"id": "M35", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es el límite de (x² - 9) / (x - 3) cuando x tiende a 3?", "opts": ["0", "3", "6", "Infinito"], "ans": 2, "hint": "Factoriza el numerador como (x - 3)(x + 3).", "exp": "Simplificando queda x + 3; cuando x → 3, el límite es 6."}, {"id": "M36", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es la suma de la serie geométrica infinita 1 + 1/2 + 1/4 + 1/8 + ...?", "opts": ["1,5", "2", "2,5", "Diverge"], "ans": 1, "hint": "Usa S = a / (1 - r) con a = 1 y r = 1/2.", "exp": "S = 1 / (1 - 0,5) = 2."}, {"id": "M37", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es el valor exacto de e^(i·π) + 1 según la identidad de Euler?", "opts": ["-1", "0", "1", "i"], "ans": 1, "hint": "Es conocida como la ecuación más bella de las matemáticas.", "exp": "La identidad de Euler establece que e^(iπ) + 1 = 0."}, {"id": "M38", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuántas combinaciones de 3 elementos se pueden elegir de un grupo de 6 (C(6,3))?", "opts": ["15", "18", "20", "24"], "ans": 2, "hint": "Usa 6! / (3! · 3!).", "exp": "(6 × 5 × 4) / (3 × 2 × 1) = 20."}, {"id": "M39", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es la derivada de f(x) = ln(x²)?", "opts": ["1/x", "2/x", "2x", "1/x²"], "ans": 1, "hint": "ln(x²) = 2·ln(x), y la derivada de ln(x) es 1/x.", "exp": "d/dx[2 ln(x)] = 2/x."}, {"id": "M40", "cat": "Matemáticas", "diff": 5, "pts": 25, "q": "¿Cuál es el único número primo que además es par?", "opts": ["0", "2", "4", "6"], "ans": 1, "hint": "Es el número primo más pequeño que existe.", "exp": "El 2 solo es divisible por 1 y por sí mismo; todos los demás pares son divisibles por 2."}, {"id": "G01", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es la capital de Japón?", "opts": ["Kioto", "Osaka", "Tokio", "Nagoya"], "ans": 2, "hint": "Es la metrópoli más poblada de Japón.", "exp": "Tokio es la capital de Japón desde 1868."}, {"id": "G02", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es el océano más grande del planeta Tierra?", "opts": ["Atlántico", "Índico", "Pacífico", "Ártico"], "ans": 2, "hint": "Cubre casi un tercio de la superficie terrestre.", "exp": "El océano Pacífico es el más extenso y profundo."}, {"id": "G03", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿En qué continente se encuentra Egipto?", "opts": ["Asia", "África", "Europa", "Oceanía"], "ans": 1, "hint": "Está atravesado por el río Nilo al noreste del continente.", "exp": "Egipto está ubicado principalmente en el noreste de África."}, {"id": "G04", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es la capital de Francia?", "opts": ["Lyon", "Marsella", "París", "Niza"], "ans": 2, "hint": "Famosa por la Torre Eiffel.", "exp": "París es la capital de Francia."}, {"id": "G05", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es el país más grande del mundo por superficie?", "opts": ["Canadá", "China", "Estados Unidos", "Rusia"], "ans": 3, "hint": "Se extiende por Europa Oriental y todo el norte de Asia.", "exp": "Rusia es el país más extenso con más de 17 millones de km²."}, {"id": "G06", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Qué cordillera recorre el oeste de América del Sur?", "opts": ["Alpes", "Himalaya", "Andes", "Rocosas"], "ans": 2, "hint": "Es la cadena montañosa continental más larga del mundo.", "exp": "La Cordillera de los Andes recorre toda la costa occidental sudamericana."}, {"id": "G07", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es el desierto cálido más grande del mundo?", "opts": ["Gobi", "Kalahari", "Sahara", "Atacama"], "ans": 2, "hint": "Está ubicado en el norte de África.", "exp": "El Sahara es el desierto cálido más grande del planeta."}, {"id": "G08", "cat": "Geografía", "diff": 1, "pts": 5, "q": "¿Cuál es la capital de España?", "opts": ["Barcelona", "Sevilla", "Valencia", "Madrid"], "ans": 3, "hint": "Se encuentra en el centro de la península ibérica.", "exp": "Madrid es la capital de España."}, {"id": "G09", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Cuál es el río más caudaloso del mundo?", "opts": ["Nilo", "Amazonas", "Yangtsé", "Misisipi"], "ans": 1, "hint": "Atraviesa la selva tropical más grande de Sudamérica.", "exp": "El río Amazonas posee el mayor caudal de agua del planeta."}, {"id": "G10", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿En qué país se encuentra la ciudad antigua de Machu Picchu?", "opts": ["Bolivia", "Ecuador", "Perú", "Colombia"], "ans": 2, "hint": "Fue construida por el Imperio Inca cerca de Cusco.", "exp": "Machu Picchu está situada en los Andes del sur de Perú."}, {"id": "G11", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Cuál es la montaña más alta del mundo sobre el nivel del mar?", "opts": ["K2", "Monte Everest", "Aconcagua", "Kilimanjaro"], "ans": 1, "hint": "Se encuentra en la cordillera del Himalaya.", "exp": "El Monte Everest alcanza 8.848,86 metros sobre el nivel del mar."}, {"id": "G12", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Cuál es la capital de Australia?", "opts": ["Sídney", "Melbourne", "Canberra", "Brisbane"], "ans": 2, "hint": "No es la ciudad más famosa ni la más poblada del país.", "exp": "Canberra fue diseñada expresamente como la capital de Australia."}, {"id": "G13", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Qué mar separa a Europa de África?", "opts": ["Mar Rojo", "Mar Negro", "Mar Mediterráneo", "Mar Báltico"], "ans": 2, "hint": "Conecta con el Atlántico por el estrecho de Gibraltar.", "exp": "El Mar Mediterráneo separa el sur de Europa del norte de África."}, {"id": "G14", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿En qué isla se encuentra la mayor parte de la población de Japón, incluida Tokio?", "opts": ["Hokkaido", "Honshu", "Kyushu", "Shikoku"], "ans": 1, "hint": "Es la isla principal y más grande del archipiélago japonés.", "exp": "Honshu es la isla más grande y poblada de Japón."}, {"id": "G15", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Cuál es la capital de Canadá?", "opts": ["Toronto", "Vancouver", "Montreal", "Ottawa"], "ans": 3, "hint": "Está en la provincia de Ontario, junto a la frontera con Quebec.", "exp": "Ottawa es la capital federal de Canadá."}, {"id": "G16", "cat": "Geografía", "diff": 2, "pts": 10, "q": "¿Qué país tiene forma de bota en el mapa de Europa?", "opts": ["Grecia", "Italia", "Portugal", "Croacia"], "ans": 1, "hint": "Está rodeado por los mares Adriático y Tirreno.", "exp": "La península itálica es famosa por su silueta en forma de bota."}, {"id": "G17", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Cuál es el lago navegable más alto del mundo?", "opts": ["Lago Victoria", "Lago Baikal", "Lago Titicaca", "Lago Superior"], "ans": 2, "hint": "Se encuentra en el altiplano entre Bolivia y Perú.", "exp": "El Lago Titicaca está a más de 3.800 metros sobre el nivel del mar."}, {"id": "G18", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Qué estrecho separa a Asia de América del Norte?", "opts": ["Estrecho de Magallanes", "Estrecho de Bering", "Estrecho de Ormuz", "Estrecho de Malaca"], "ans": 1, "hint": "Se encuentra entre Rusia y Alaska.", "exp": "El Estrecho de Bering separa Siberia de Alaska por unos 85 km."}, {"id": "G19", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Cuál es el país con más husos horarios en el mundo (incluyendo territorios ultramar)?", "opts": ["Rusia", "Estados Unidos", "Francia", "Reino Unido"], "ans": 2, "hint": "Posee departamentos y territorios en todos los océanos.", "exp": "Francia abarca 12 husos horarios gracias a sus territorios de ultramar."}, {"id": "G20", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Cuál es la capital de Turquía?", "opts": ["Estambul", "Ankara", "Esmirna", "Antalya"], "ans": 1, "hint": "Estambul es la ciudad más grande, pero no la capital.", "exp": "Ankara es la capital de Turquía desde 1923."}, {"id": "G21", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Cuál es el volcán más emblemático y el pico más alto de Japón?", "opts": ["Monte Aso", "Monte Fuji", "Monte Sakurajima", "Monte Kita"], "ans": 1, "hint": "Es un estratovolcán casi simétrico de 3.776 metros.", "exp": "El Monte Fuji es el punto más alto de Japón."}, {"id": "G22", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Qué país sudamericano NO tiene salida al mar junto con Paraguay?", "opts": ["Uruguay", "Ecuador", "Bolivia", "Surinam"], "ans": 2, "hint": "Alberga el Salar de Uyuni y el altiplano andino.", "exp": "Bolivia y Paraguay son los dos países sin litoral de Sudamérica."}, {"id": "G23", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿Qué río atraviesa la ciudad de Londres?", "opts": ["Sena", "Danubio", "Támesis", "Rin"], "ans": 2, "hint": "Pasa junto al Parlamento y el Tower Bridge.", "exp": "El río Támesis fluye a través de Londres hacia el Mar del Norte."}, {"id": "G24", "cat": "Geografía", "diff": 3, "pts": 15, "q": "¿En qué continente se encuentra el desierto de Atacama?", "opts": ["África", "Asia", "América del Sur", "Oceanía"], "ans": 2, "hint": "Es el desierto no polar más árido del mundo, en el norte de Chile.", "exp": "El desierto de Atacama está en América del Sur, principalmente en Chile."}, {"id": "G25", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Cuál es el lago más profundo del mundo?", "opts": ["Lago Tanganica", "Lago Baikal", "Mar Caspio", "Lago Crater"], "ans": 1, "hint": "Está ubicado en Siberia, Rusia.", "exp": "El Lago Baikal alcanza 1.642 metros de profundidad."}, {"id": "G26", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Cuál es el punto más profundo conocido de los océanos de la Tierra?", "opts": ["Fosa de Puerto Rico", "Fosa de Java", "Abismo Challenger (Fosa de las Marianas)", "Fosa de Tonga"], "ans": 2, "hint": "Se ubica en el océano Pacífico occidental, a casi 11.000 metros.", "exp": "El Abismo Challenger en la Fosa de las Marianas supera los 10.900 metros."}, {"id": "G27", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Qué dos países comparten la frontera terrestre más larga del mundo?", "opts": ["Rusia y China", "Estados Unidos y Canadá", "Argentina y Chile", "Brasil y Perú"], "ans": 1, "hint": "Mide casi 8.900 kilómetros en América del Norte.", "exp": "La frontera entre Canadá y Estados Unidos mide 8.891 km."}, {"id": "G28", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Cuál es la capital de Kazajistán?", "opts": ["Almaty", "Astaná", "Taskent", "Biskek"], "ans": 1, "hint": "Reemplazó a Almaty como capital en 1997.", "exp": "Astaná es la capital de Kazajistán."}, {"id": "G29", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Qué país africano tiene tres capitales oficiales (administrativa, legislativa y judicial)?", "opts": ["Nigeria", "Kenia", "Sudáfrica", "Marruecos"], "ans": 2, "hint": "Sus capitales son Pretoria, Ciudad del Cabo y Bloemfontein.", "exp": "Sudáfrica divide sus poderes en tres capitales oficiales."}, {"id": "G30", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Qué cordillera sirve tradicionalmente de límite natural entre Europa y Asia?", "opts": ["Cárpatos", "Montes Urales", "Pirineos", "Cáucaso"], "ans": 1, "hint": "Se extienden de norte a sur a través del oeste de Rusia.", "exp": "Los Montes Urales marcan la frontera geográfica tradicional entre Europa y Asia."}, {"id": "G31", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Cuál es el país con mayor número de islas del mundo?", "opts": ["Indonesia", "Filipinas", "Suecia", "Japón"], "ans": 2, "hint": "Es un país nórdico con más de 260.000 islas censadas.", "exp": "Suecia encabeza la lista mundial con más de 267.000 islas."}, {"id": "G32", "cat": "Geografía", "diff": 4, "pts": 20, "q": "¿Qué línea imaginaria se ubica a 23°26' de latitud norte?", "opts": ["Ecuador", "Trópico de Cáncer", "Trópico de Capricornio", "Círculo Polar Ártico"], "ans": 1, "hint": "Marca el punto más al norte donde el Sol puede estar en el cenit.", "exp": "El Trópico de Cáncer se sitúa en el hemisferio norte a 23°26' N."}, {"id": "G33", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Cuál es el único país del mundo completamente rodeado por otro país además de San Marino y el Vaticano?", "opts": ["Suazilandia (Esuatini)", "Lesoto", "Andorra", "Bután"], "ans": 1, "hint": "Es un enclave montañoso dentro de Sudáfrica.", "exp": "Lesoto está rodeado en su totalidad por Sudáfrica."}, {"id": "G34", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Qué país se encuentra en los cuatro hemisferios (norte, sur, este y oeste) simultáneamente?", "opts": ["Indonesia", "Brasil", "Kiribati", "Fiyi"], "ans": 2, "hint": "Es una nación insular del Pacífico atravesada por el Ecuador y el meridiano 180°.", "exp": "Kiribati posee islas en los cuatro hemisferios del planeta."}, {"id": "G35", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Cuál es la capital administrativa más alta del mundo?", "opts": ["Quito", "La Paz", "Bogotá", "Katmandú"], "ans": 1, "hint": "Está situada en Bolivia a unos 3.650 metros de altitud.", "exp": "La Paz (sede de gobierno de Bolivia) es la capital administrativa más alta del mundo."}, {"id": "G36", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Qué mar carece completamente de costas terrestres?", "opts": ["Mar de Aral", "Mar de los Sargazos", "Mar de Bering", "Mar de Coral"], "ans": 1, "hint": "Está delimitado únicamente por corrientes oceánicas del Atlántico Norte.", "exp": "El Mar de los Sargazos es el único mar del mundo sin límites costeros."}, {"id": "G37", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿En qué país desemboca el río Danubio?", "opts": ["Ucrania y Rumanía", "Bulgaria", "Hungría", "Serbia"], "ans": 0, "hint": "Forma un gran delta en el Mar Negro.", "exp": "El Danubio desemboca en el Mar Negro formando un delta entre Rumanía y Ucrania."}, {"id": "G38", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Cuál es la capital de Bután, el reino del Himalaya?", "opts": ["Katmandú", "Timbu", "Lhasa", "Paro"], "ans": 1, "hint": "Es famosa por no tener semáforos tradicionales.", "exp": "Timbu (Thimphu) es la capital y ciudad más grande de Bután."}, {"id": "G39", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Qué nombre recibe el punto de la superficie terrestre más alejado del centro de la Tierra?", "opts": ["Monte Everest", "Volcán Chimborazo", "Mauna Kea", "Monte Kilimanjaro"], "ans": 1, "hint": "Debido al abultamiento ecuatorial, está en Ecuador.", "exp": "La cima del Chimborazo es el punto más distante del centro terrestre."}, {"id": "G40", "cat": "Geografía", "diff": 5, "pts": 25, "q": "¿Cuál es el único país sin litoral que limita exclusivamente con otros países sin litoral (doblemente sin litoral) en Asia?", "opts": ["Mongolia", "Uzbekistán", "Afganistán", "Tayikistán"], "ans": 1, "hint": "Junto con Liechtenstein en Europa, son los dos únicos del mundo.", "exp": "Uzbekistán (y Liechtenstein) son los únicos países doblemente sin litoral."}, {"id": "I01", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Qué significa la palabra japonesa 'Arigatō' (ありがとう)?", "opts": ["Hola", "Adiós", "Gracias", "Por favor"], "ans": 2, "hint": "Se usa para expresar gratitud.", "exp": "'Arigatō' significa 'gracias' en japonés."}, {"id": "I02", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Cómo se dice 'agua' en inglés?", "opts": ["Fire", "Wind", "Earth", "Water"], "ans": 3, "hint": "Empieza con la letra W.", "exp": "'Water' significa agua en inglés."}, {"id": "I03", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Qué significa 'Bonjour' en francés?", "opts": ["Buenas noches", "Buenos días / Hola", "Hasta mañana", "Disculpa"], "ans": 1, "hint": "'Bon' = bueno, 'jour' = día.", "exp": "'Bonjour' es el saludo diurno en francés."}, {"id": "I04", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Cuál es el sinónimo más cercano de la palabra 'veloz'?", "opts": ["Lento", "Rápido", "Pesado", "Oscuro"], "ans": 1, "hint": "Describe a alguien con mucha velocidad como Minato.", "exp": "'Rápido' es sinónimo de 'veloz'."}, {"id": "I05", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Cómo se traduce al español el término inglés 'Shadow'?", "opts": ["Luz", "Sombra", "Nube", "Hoja"], "ans": 1, "hint": "Relacionado con el jutsu de clones o de Shikamaru.", "exp": "'Shadow' significa 'sombra' en español."}, {"id": "I06", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Qué significa la palabra japonesa 'Sensei' (先生)?", "opts": ["Estudiante", "Maestro", "Enemigo", "Hermano"], "ans": 1, "hint": "Naruto llama así a Kakashi e Iruka.", "exp": "'Sensei' es un título honorífico que significa maestro o profesor."}, {"id": "I07", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Cuál es el antónimo de 'valiente'?", "opts": ["Audaz", "Cobarde", "Fuerte", "Noble"], "ans": 1, "hint": "Significa lo opuesto a tener valor.", "exp": "'Cobarde' es el antónimo de 'valiente'."}, {"id": "I08", "cat": "Idiomas", "diff": 1, "pts": 5, "q": "¿Cómo se dice 'amigo' en italiano?", "opts": ["Amico", "Freund", "Ami", "Tomodachi"], "ans": 0, "hint": "Es casi idéntica a la palabra en español.", "exp": "En italiano, amigo se dice 'amico'."}, {"id": "I09", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Cuál es el pasado simple del verbo inglés 'go' (ir)?", "opts": ["Goed", "Gone", "Went", "Going"], "ans": 2, "hint": "Es un verbo irregular que empieza con W.", "exp": "El pasado simple de 'go' es 'went'."}, {"id": "I10", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "En japonés, ¿qué significa 'Konoha' (木ノ葉)?", "opts": ["Fuego eterno", "Hoja de árbol", "Viento oculto", "Montaña sagrada"], "ans": 1, "hint": "Da nombre a la Aldea Oculta de la Hoja.", "exp": "'Konoha' significa literalmente 'hoja de árbol'."}, {"id": "I11", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Qué tipo de palabra es 'rápidamente' en español?", "opts": ["Sustantivo", "Adjetivo", "Adverbio", "Preposición"], "ans": 2, "hint": "Modifica a un verbo y termina en '-mente'.", "exp": "'Rápidamente' es un adverbio de modo."}, {"id": "I12", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Qué idioma oficial se habla en Brasil?", "opts": ["Español", "Portugués", "Francés", "Italiano"], "ans": 1, "hint": "Proviene de la colonización lusitana.", "exp": "El portugués es el idioma oficial de Brasil."}, {"id": "I13", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Cuál es la traducción al inglés de 'conocimiento'?", "opts": ["Power", "Knowledge", "Wisdom", "Strength"], "ans": 1, "hint": "Empieza con una K muda.", "exp": "'Knowledge' significa conocimiento."}, {"id": "I14", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Cuál de estas palabras en español es esdrújula?", "opts": ["Camión", "Árbol", "Relámpago", "Pared"], "ans": 2, "hint": "La sílaba tónica es la antepenúltima y siempre lleva tilde.", "exp": "Re-LÁM-pa-go tiene la fuerza en la antepenúltima sílaba."}, {"id": "I15", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Qué significa la palabra alemana 'Danke'?", "opts": ["Por favor", "Gracias", "Buenos días", "Salud"], "ans": 1, "hint": "Es la forma más común de agradecer en Alemania.", "exp": "'Danke' significa 'gracias' en alemán."}, {"id": "I16", "cat": "Idiomas", "diff": 2, "pts": 10, "q": "¿Qué significa 'Shinobi' (忍び) originalmente en japonés?", "opts": ["Luchar a gritos", "Soportar / Ocultarse con sigilo", "Correr rápido", "Dominar el fuego"], "ans": 1, "hint": "Se asocia con la perseverancia y el sigilo ninja.", "exp": "'Shinobi' deriva del verbo shinobu: resistir, perseverar y actuar con sigilo."}, {"id": "I17", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Cuáles son los tres sistemas de escritura que combina el idioma japonés moderno?", "opts": ["Hiragana, Katakana y Kanji", "Romaji, Hangul y Kanji", "Hiragana, Pinyin y Kanji", "Katakana, Cirílico y Kanji"], "ans": 0, "hint": "Dos son silabarios fonéticos y uno son ideogramas de origen chino.", "exp": "El japonés utiliza Hiragana, Katakana y Kanji."}, {"id": "I18", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Qué significa el 'false friend' inglés 'actually'?", "opts": ["Actualmente", "En realidad / De hecho", "Activamente", "Atentamente"], "ans": 1, "hint": "No significa 'en el presente' (eso es 'currently').", "exp": "'Actually' significa 'en realidad' o 'de hecho'."}, {"id": "I19", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Qué figura literaria aparece en 'Sus ojos eran dos luceros'?", "opts": ["Hipérbole", "Metáfora", "Onomatopeya", "Anáfora"], "ans": 1, "hint": "Identifica directamente un elemento real con uno imaginario sin usar 'como'.", "exp": "Es una metáfora porque equipara los ojos con luceros sin nexo comparativo."}, {"id": "I20", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Cuál es el idioma con más hablantes nativos en el mundo?", "opts": ["Inglés", "Español", "Chino mandarín", "Hindi"], "ans": 2, "hint": "Supera los 900 millones de hablantes nativos en Asia.", "exp": "El chino mandarín tiene el mayor número de hablantes nativos."}, {"id": "I21", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Qué significa la expresión latina 'Carpe diem'?", "opts": ["Pienso, luego existo", "Aprovecha el día", "Hasta el infinito", "En el lugar"], "ans": 1, "hint": "Invita a vivir intensamente el momento presente.", "exp": "'Carpe diem' proviene del poeta Horacio y significa 'aprovecha el momento/día'."}, {"id": "I22", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿En qué frase está correctamente usado el condicional en inglés?", "opts": ["If I would know, I tell you", "If I knew, I would tell you", "If I know, I would told you", "If I knowing, I will tell you"], "ans": 1, "hint": "Second conditional: If + past simple, would + infinitive.", "exp": "La estructura correcta del segundo condicional es 'If I knew, I would tell you'."}, {"id": "I23", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Qué palabra en español lleva tilde diacrítica cuando funciona como pronombre personal?", "opts": ["El / Él", "Sol / Sól", "Mar / Már", "Pan / Pán"], "ans": 0, "hint": "Diferencia el artículo del pronombre de tercera persona.", "exp": "'Él' (pronombre) lleva tilde para distinguirse de 'el' (artículo)."}, {"id": "I24", "cat": "Idiomas", "diff": 3, "pts": 15, "q": "¿Qué significa el término japonés 'Akatsuki' (暁)?", "opts": ["Eclipse", "Amanecer", "Tormenta", "Sombra roja"], "ans": 1, "hint": "Representa el comienzo del día.", "exp": "'Akatsuki' significa 'amanecer' o 'alba' en japonés."}, {"id": "I25", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Qué familia lingüística incluye al español, francés, italiano, portugués y rumano?", "opts": ["Lenguas germánicas", "Lenguas eslavas", "Lenguas romances", "Lenguas urálicas"], "ans": 2, "hint": "Todas evolucionaron a partir del latín vulgar.", "exp": "Son las lenguas romances o neolatinas."}, {"id": "I26", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Qué significa la palabra 'efímero'?", "opts": ["Que dura para siempre", "Que tiene muy corta duración", "Que es sumamente difícil", "Que brilla intensamente"], "ans": 1, "hint": "Proviene del griego 'ephémeros' (de un solo día).", "exp": "Efímero significa pasajero o de breve duración."}, {"id": "I27", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "En lingüística, ¿qué es un palíndromo?", "opts": ["Una palabra con muchos significados", "Una palabra o frase que se lee igual al derecho y al revés", "Un verbo irregular", "Una palabra tomada de otro idioma"], "ans": 1, "hint": "Ejemplos: 'reconocer', 'oso', 'anita lava la tina'.", "exp": "Un palíndromo mantiene idéntica lectura de izquierda a derecha y viceversa."}, {"id": "I28", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Qué alfabeto se creó en el siglo XV en Corea bajo el rey Sejong?", "opts": ["Kanji", "Hangul", "Devanagari", "Cirílico"], "ans": 1, "hint": "Es el sistema de escritura fonético oficial de Corea.", "exp": "El Hangul fue promulgado en 1446 para fomentar la alfabetización."}, {"id": "I29", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Cuál de estas frases inglesas usa correctamente 'fewer' en lugar de 'less'?", "opts": ["I have fewer water", "There are fewer ninjas today", "She needs fewer time", "He has fewer patience"], "ans": 1, "hint": "'Fewer' se usa con sustantivos contables en plural.", "exp": "'Ninjas' es contable plural, por lo que corresponde 'fewer ninjas'."}, {"id": "I30", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿De qué idioma proviene la palabra española 'almohada'?", "opts": ["Latín", "Griego", "Árabe", "Gótico"], "ans": 2, "hint": "Muchas palabras españolas que empiezan por 'al-' comparten este origen.", "exp": "Proviene del árabe hispánico 'almuẖádda'."}, {"id": "I31", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Qué significa la raíz griega 'chrono-' (como en cronómetro)?", "opts": ["Color", "Tiempo", "Sonido", "Movimiento"], "ans": 1, "hint": "Asociada con Cronos en la mitología griega.", "exp": "'Chrono-' proviene de 'khrónos', que significa tiempo."}, {"id": "I32", "cat": "Idiomas", "diff": 4, "pts": 20, "q": "¿Qué indica el modo subjuntivo en español (ej. 'Espero que ganes')?", "opts": ["Hechos pasados confirmados", "Deseo, duda o posibilidad", "Órdenes directas", "Acciones habituales"], "ans": 1, "hint": "Expresa subjetividad o hipótesis.", "exp": "El subjuntivo expresa deseos, dudas, hipótesis o emociones."}, {"id": "I33", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Qué lengua europea es considerada una 'lengua aislada' sin parentesco demostrado con ninguna otra familia?", "opts": ["Finés", "Húngaro", "Euskera (vasco)", "Irlandés"], "ans": 2, "hint": "Se habla en el País Vasco y Navarra, anterior a la llegada del latín.", "exp": "El euskera es la única lengua aislada viva de Europa Occidental."}, {"id": "I34", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Qué recurso retórico combina dos términos contradictorios en una misma expresión, como 'silencio ensordecedor'?", "opts": ["Oxímoron", "Sinécdoque", "Metonimia", "Hipérbaton"], "ans": 0, "hint": "Une conceptos opuestos para crear un nuevo sentido poético.", "exp": "El oxímoron yuxtapone dos palabras de significado opuesto."}, {"id": "I35", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿En qué idioma original se escribió el término 'serendipity' (serendipia)?", "opts": ["Latín", "Inglés (acuñado por Horace Walpole)", "Francés", "Sánscrito"], "ans": 1, "hint": "Walpole lo inventó en 1754 inspirado en un cuento persa sobre Sri Lanka.", "exp": "Horace Walpole creó 'serendipity' en inglés en 1754."}, {"id": "I36", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Qué término lingüístico designa a una palabra que se escribe igual en dos idiomas pero tiene distinto origen y significado?", "opts": ["Cognado", "Falso cognado", "Homófono", "Neologismo"], "ans": 1, "hint": "Ejemplo clásico: 'embarrassed' (avergonzado) vs 'embarazada'.", "exp": "Se denomina falso cognado o falso amigo."}, {"id": "I37", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Cuántos idiomas oficiales tiene las Naciones Unidas (ONU)?", "opts": ["4", "5", "6", "8"], "ans": 2, "hint": "Árabe, chino, español, francés, inglés y ruso.", "exp": "La ONU reconoce 6 idiomas oficiales."}, {"id": "I38", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Qué es un 'hapax legómenon' en filología?", "opts": ["Una palabra que solo aparece una vez en un corpus o lengua", "Un diccionario bilingüe", "Un acento prosódico", "Una lengua muerta"], "ans": 0, "hint": "Del griego 'dicho una sola vez'.", "exp": "Un hapax legómenon es un término documentado en una única ocasión."}, {"id": "I39", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "¿Qué fenómeno ocurre cuando se invierten sonidos en una palabra, como decir 'murciégalo' por 'murciélago'?", "opts": ["Metátesis", "Elipsis", "Aféresis", "Paragoge"], "ans": 0, "hint": "Es el cambio de lugar de uno o más fonemas dentro de una palabra.", "exp": "La metátesis consiste en la transposición de sonidos en una palabra."}, {"id": "I40", "cat": "Idiomas", "diff": 5, "pts": 25, "q": "En japonés, ¿cuál es el propósito principal del silabario Katakana?", "opts": ["Escribir verbos antiguos", "Transcribir préstamos extranjeros, onomatopeyas y énfasis", "Sustituir los números", "Solo se usa en poesía clásica"], "ans": 1, "hint": "Palabras como 'Rāmen' (ラーメン) o 'Kōhī' se escriben en Katakana.", "exp": "El Katakana se emplea sobre todo para extranjerismos, onomatopeyas y nombres científicos."}, {"id": "C01", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Cuál es el símbolo químico del agua?", "opts": ["CO₂", "H₂O", "O₂", "NaCl"], "ans": 1, "hint": "Dos átomos de hidrógeno y uno de oxígeno.", "exp": "La fórmula química del agua es H₂O."}, {"id": "C02", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Qué planeta del Sistema Solar es conocido como el Planeta Rojo?", "opts": ["Venus", "Marte", "Júpiter", "Saturno"], "ans": 1, "hint": "Debe su color al óxido de hierro en su superficie.", "exp": "Marte es llamado el Planeta Rojo por el óxido de hierro en su suelo."}, {"id": "C03", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Qué gas necesitan principalmente las plantas para realizar la fotosíntesis?", "opts": ["Dióxido de carbono", "Nitrógeno", "Helio", "Metano"], "ans": 0, "hint": "Los humanos lo exhalamos al respirar.", "exp": "Las plantas absorben CO₂ (dióxido de carbono) y liberan oxígeno."}, {"id": "C04", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Cuántos huesos tiene aproximadamente el cuerpo humano adulto?", "opts": ["106", "206", "306", "406"], "ans": 1, "hint": "Un poco más de doscientos.", "exp": "El esqueleto humano adulto cuenta con 206 huesos."}, {"id": "C05", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Cuál es el órgano principal del sistema circulatorio que bombea la sangre?", "opts": ["Pulmón", "Hígado", "Corazón", "Riñón"], "ans": 2, "hint": "Late más de 100.000 veces al día.", "exp": "El corazón impulsa la sangre por todo el cuerpo."}, {"id": "C06", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿A qué temperatura hierve el agua pura al nivel del mar?", "opts": ["50 °C", "80 °C", "100 °C", "120 °C"], "ans": 2, "hint": "Marca el punto superior clásico de la escala Celsius.", "exp": "Al nivel del mar (1 atm), el agua hierve a 100 °C."}, {"id": "C07", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Cuál es la estrella más cercana a la Tierra?", "opts": ["Sirio", "Alfa Centauri", "El Sol", "Polaris"], "ans": 2, "hint": "Nos da luz y calor cada día.", "exp": "El Sol es la estrella más cercana a nuestro planeta."}, {"id": "C08", "cat": "Ciencias", "diff": 1, "pts": 5, "q": "¿Qué fuerza mantiene a los planetas girando alrededor del Sol?", "opts": ["Magnetismo", "Gravedad", "Fricción", "Electricidad"], "ans": 1, "hint": "Isaac Newton formuló su ley universal.", "exp": "La fuerza de gravedad atrae a los cuerpos con masa entre sí."}, {"id": "C09", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Cuál es el símbolo químico del oro en la tabla periódica?", "opts": ["Or", "Ag", "Au", "Gd"], "ans": 2, "hint": "Proviene del latín 'aurum'.", "exp": "El símbolo químico del oro es Au."}, {"id": "C10", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Qué gas compone aproximadamente el 78% de la atmósfera terrestre?", "opts": ["Oxígeno", "Nitrógeno", "Argón", "Dióxido de carbono"], "ans": 1, "hint": "Es mucho más abundante que el oxígeno (21%).", "exp": "La atmósfera terrestre contiene cerca de un 78% de nitrógeno."}, {"id": "C11", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Qué orgánulo celular es conocido como la 'central energética' de la célula?", "opts": ["Núcleo", "Ribosoma", "Mitocondria", "Lisosoma"], "ans": 2, "hint": "Produce moléculas de ATP mediante respiración celular.", "exp": "Las mitocondrias generan la mayor parte de la energía química (ATP)."}, {"id": "C12", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Cuál es el planeta más grande del Sistema Solar?", "opts": ["Saturno", "Neptuno", "Júpiter", "Urano"], "ans": 2, "hint": "Tiene la famosa Gran Mancha Roja.", "exp": "Júpiter es el planeta con mayor masa y volumen del Sistema Solar."}, {"id": "C13", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Qué unidad del Sistema Internacional mide la fuerza?", "opts": ["Julio", "Vatio", "Newton", "Pascal"], "ans": 2, "hint": "Lleva el apellido del físico inglés que formuló las tres leyes del movimiento.", "exp": "La fuerza se mide en Newtons (N)."}, {"id": "C14", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Cuál es la molécula que contiene la información genética de los seres vivos?", "opts": ["ATP", "ADN", "ARNt", "Glucosa"], "ans": 1, "hint": "Tiene forma de doble hélice.", "exp": "El ADN (ácido desoxirribonucleico) almacena las instrucciones genéticas."}, {"id": "C15", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Qué tipo de animal es la ballena azul?", "opts": ["Pez", "Anfibio", "Mamífero", "Reptil"], "ans": 2, "hint": "Respira aire por pulmones y amamanta a sus crías.", "exp": "La ballena azul es un mamífero marino y el animal más grande conocido."}, {"id": "C16", "cat": "Ciencias", "diff": 2, "pts": 10, "q": "¿Cómo se llama el cambio de estado de sólido directamente a gas?", "opts": ["Fusión", "Condensación", "Sublimación", "Solidificación"], "ans": 2, "hint": "Ocurre con el hielo seco.", "exp": "La sublimación es el paso directo de sólido a gaseoso."}, {"id": "C17", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Cuál es la velocidad aproximada de la luz en el vacío?", "opts": ["300.000 km/s", "150.000 km/s", "30.000 km/s", "1.000.000 km/s"], "ans": 0, "hint": "Es casi trescientos mil kilómetros cada segundo.", "exp": "La luz viaja a 299.792 km/s en el vacío."}, {"id": "C18", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Qué partícula subatómica posee carga eléctrica negativa?", "opts": ["Protón", "Neutrón", "Electrón", "Positrón"], "ans": 2, "hint": "Orbita alrededor del núcleo atómico.", "exp": "El electrón tiene carga negativa (-1)."}, {"id": "C19", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Qué científica ganó dos Premios Nobel en disciplinas distintas (Física y Química)?", "opts": ["Rosalind Franklin", "Marie Curie", "Ada Lovelace", "Lise Meitner"], "ans": 1, "hint": "Pionera en el estudio de la radiactividad.", "exp": "Marie Curie ganó el Nobel de Física (1903) y el de Química (1911)."}, {"id": "C20", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Cuál es el pH del agua pura neutra a 25 °C?", "opts": ["0", "5", "7", "14"], "ans": 2, "hint": "Está justo en el centro de la escala de 0 a 14.", "exp": "Un pH de 7 indica neutralidad química."}, {"id": "C21", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Qué ley de Newton establece que F = m · a?", "opts": ["Primera ley", "Segunda ley", "Tercera ley", "Ley de conservación"], "ans": 1, "hint": "Relaciona fuerza, masa y aceleración.", "exp": "La segunda ley de Newton establece que la fuerza neta es masa por aceleración."}, {"id": "C22", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Qué vitamina produce principalmente la piel humana al exponerse a la luz solar?", "opts": ["Vitamina A", "Vitamina C", "Vitamina D", "Vitamina K"], "ans": 2, "hint": "Es esencial para la absorción del calcio.", "exp": "La radiación UVB permite sintetizar vitamina D en la piel."}, {"id": "C23", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Cuál es el metal más abundante en la corteza terrestre?", "opts": ["Hierro", "Cobre", "Aluminio", "Titanio"], "ans": 2, "hint": "Es ligero y plateado, presente en latas y aviones.", "exp": "El aluminio representa alrededor del 8% de la corteza terrestre."}, {"id": "C24", "cat": "Ciencias", "diff": 3, "pts": 15, "q": "¿Qué parte del cerebro humano coordina principalmente el equilibrio y la motricidad fina?", "opts": ["Cerebelo", "Hipotálamo", "Amígdala", "Hipocampo"], "ans": 0, "hint": "Está ubicado en la parte posterior inferior del encéfalo.", "exp": "El cerebelo regula la postura, el equilibrio y la precisión motora."}, {"id": "C25", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué científico propuso la teoría de la evolución por selección natural en 1859?", "opts": ["Gregor Mendel", "Charles Darwin", "Louis Pasteur", "Carl Linneo"], "ans": 1, "hint": "Viajó a las islas Galápagos en el HMS Beagle.", "exp": "Charles Darwin publicó 'El origen de las especies' en 1859."}, {"id": "C26", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué elemento químico tiene el número atómico 6 y es la base de la química orgánica?", "opts": ["Oxígeno", "Nitrógeno", "Carbono", "Silicio"], "ans": 2, "hint": "Forma diamantes, grafito y todas las moléculas orgánicas.", "exp": "El carbono (Z = 6) puede formar cuatro enlaces covalentes estables."}, {"id": "C27", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué tipo de enlace químico se forma cuando dos átomos comparten pares de electrones?", "opts": ["Enlace iónico", "Enlace covalente", "Enlace metálico", "Puente salino"], "ans": 1, "hint": "El prefijo 'co-' indica compartir.", "exp": "En un enlace covalente los átomos comparten electrones."}, {"id": "C28", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Cuántos pares de cromosomas posee normalmente una célula somática humana?", "opts": ["22 pares", "23 pares", "24 pares", "46 pares"], "ans": 1, "hint": "Son 46 cromosomas en total organizados en pares.", "exp": "Los humanos tienen 23 pares de cromosomas (46 en total)."}, {"id": "C29", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué fenómeno físico explica por qué el sonido de una sirena parece más agudo al acercarse?", "opts": ["Efecto fotoeléctrico", "Efecto Doppler", "Efecto Coriolis", "Refracción"], "ans": 1, "hint": "Se debe al cambio aparente de frecuencia por movimiento relativo.", "exp": "El efecto Doppler altera la frecuencia percibida de una onda en movimiento."}, {"id": "C30", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué enzima sintetiza una nueva cadena de ADN durante la replicación celular?", "opts": ["Amilasa", "ADN polimerasa", "Lipasa", "Catalasa"], "ans": 1, "hint": "Su nombre indica que construye polímeros de ADN.", "exp": "La ADN polimerasa añade nucleótidos complementarios a la cadena molde."}, {"id": "C31", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Cuál es el único metal que es líquido a temperatura ambiente (25 °C)?", "opts": ["Galio", "Cesio", "Mercurio", "Plomo"], "ans": 2, "hint": "Su símbolo es Hg y se usaba en termómetros clásicos.", "exp": "El mercurio funde a -38,8 °C, por lo que es líquido a temperatura ambiente."}, {"id": "C32", "cat": "Ciencias", "diff": 4, "pts": 20, "q": "¿Qué planeta del Sistema Solar rota sobre su eje en sentido retrógrado (de este a oeste)?", "opts": ["Marte", "Venus", "Mercurio", "Júpiter"], "ans": 1, "hint": "Es el segundo planeta desde el Sol y el más caliente.", "exp": "Venus gira en dirección opuesta a la mayoría de los planetas."}, {"id": "C33", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué principio cuántico establece que no se puede conocer simultáneamente con precisión exacta la posición y el momento de una partícula?", "opts": ["Principio de exclusión de Pauli", "Principio de incertidumbre de Heisenberg", "Principio de Arquímedes", "Principio de superposición"], "ans": 1, "hint": "Formulado por Werner Heisenberg en 1927.", "exp": "El principio de incertidumbre establece que Δx · Δp ≥ ħ/2."}, {"id": "C34", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué partícula elemental descubierta en el CERN en 2012 confiere masa a otras partículas fundamentales?", "opts": ["Quark top", "Gluón", "Bosón de Higgs", "Neutrino tau"], "ans": 2, "hint": "Asociada al campo de Higgs.", "exp": "El bosón de Higgs fue confirmado en el Gran Colisionador de Hadrones en 2012."}, {"id": "C35", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué técnica de edición genética utiliza una proteína guiada por ARN descubierta en bacterias?", "opts": ["PCR", "CRISPR-Cas9", "Electroforesis", "Western Blot"], "ans": 1, "hint": "Actúa como unas 'tijeras moleculares' programables.", "exp": "CRISPR-Cas9 permite cortar y editar secuencias específicas de ADN."}, {"id": "C36", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "Según la segunda ley de la termodinámica, ¿qué magnitud tiende a aumentar en un sistema aislado?", "opts": ["Entalpía", "Entropía", "Energía cinética", "Presión"], "ans": 1, "hint": "Se asocia con el grado de desorden o dispersión energética.", "exp": "La entropía de un sistema aislado nunca disminuye en procesos espontáneos."}, {"id": "C37", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué son las 'células de Schwann' en el sistema nervioso periférico?", "opts": ["Neuronas motoras", "Células gliales que forman la vaina de mielina", "Receptores de luz en la retina", "Glóbulos blancos cerebrales"], "ans": 1, "hint": "Aíslan los axones para acelerar el impulso nervioso.", "exp": "Las células de Schwann producen mielina alrededor de los axones periféricos."}, {"id": "C38", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Cuál es la longitud de onda aproximada de la radiación de fondo cósmico de microondas actual (~2,7 K)?", "opts": ["Rayos gamma", "Ultravioleta", "Microondas (milímetros)", "Ondas de radio de kilómetros"], "ans": 2, "hint": "Su propio nombre revela la región del espectro electromagnético.", "exp": "El fondo cósmico de microondas tiene su pico alrededor de 1,9 mm."}, {"id": "C39", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué isótopo radiactivo se emplea principalmente para datar restos orgánicos de hasta ~50.000 años?", "opts": ["Uranio-238", "Carbono-14", "Potasio-40", "Yodo-131"], "ans": 1, "hint": "Su vida media es de aproximadamente 5.730 años.", "exp": "El Carbono-14 (¹⁴C) permite la datación radiométrica de materia orgánica."}, {"id": "C40", "cat": "Ciencias", "diff": 5, "pts": 25, "q": "¿Qué establece el teorema de Noether en física teórica?", "opts": ["Que nada supera la velocidad de la luz", "Que cada simetría continua corresponde a una ley de conservación", "Que la energía está cuantizada", "Que la entropía en cero absoluto es nula"], "ans": 1, "hint": "Por ejemplo, la simetría temporal implica conservación de la energía.", "exp": "Emmy Noether demostró el vínculo profundo entre simetrías y conservación física."}];
+
+  const SPEED_TIERS = {
+    5:  { label: "AVANCE CORTO", color: "#94a3b8" },
+    10: { label: "AVANCE NORMAL", color: "#38bdf8" },
+    15: { label: "AVANCE RÁPIDO", color: "#16e07b" },
+    20: { label: "AVANCE ESPECIAL", color: "#ff9a1f" },
+    25: { label: "AVANCE MÁXIMO", color: "#e879f9" }
+  };
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO API ENGINE (JAPANESE PENTATONIC MUSIC & SFX)
+  // =========================================================================
+  class NinjaAudio {
+    constructor() {
+      this.ctx = null;
+      this.musicEnabled = true;
+      this.sfxEnabled = true;
+      this.volume = 0.65;
+      this.musicTimer = null;
+      this.step = 0;
+      this.currentMap = MAPS[0];
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    }
+
+    playTone(freq, dur, type="triangle", vol=0.25, slideTo=null) {
+      if (!this.sfxEnabled && type !== "music") return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type === "music" ? "triangle" : type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      const v = Math.max(0.001, vol * this.volume);
+      gain.gain.setValueAtTime(v, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    playDrum(vol=0.25, pitch=110) {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+      gain.gain.setValueAtTime(Math.max(0.001, vol * this.volume), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    sfxClick() { if (!this.sfxEnabled) return; this.playTone(620, 0.06, "triangle", 0.18, 860); }
+    sfxCorrect() {
+      if (!this.sfxEnabled) return;
+      this.playTone(523.3, 0.12, "triangle", 0.28);
+      setTimeout(() => this.playTone(659.3, 0.12, "triangle", 0.28), 75);
+      setTimeout(() => this.playTone(784.0, 0.14, "sine", 0.30), 150);
+      setTimeout(() => this.playTone(1046.5, 0.28, "triangle", 0.32), 230);
+    }
+    sfxWrong() {
+      if (!this.sfxEnabled) return;
+      this.playTone(230, 0.18, "sawtooth", 0.22, 150);
+      setTimeout(() => this.playTone(165, 0.25, "sawtooth", 0.22, 110), 130);
+    }
+    sfxAbility() {
+      if (!this.sfxEnabled) return;
+      this.playTone(300, 0.28, "sawtooth", 0.22, 920);
+      setTimeout(() => this.playTone(880, 0.22, "sine", 0.28, 1320), 120);
+      setTimeout(() => this.playDrum(0.35, 160), 40);
+    }
+    sfxJump() { if (!this.sfxEnabled) return; this.playTone(340, 0.14, "sine", 0.2, 680); }
+    sfxTick() { if (!this.sfxEnabled) return; this.playDrum(0.24, 210); }
+    sfxVictory() {
+      if (!this.sfxEnabled) return;
+      const notes = [523.3, 659.3, 784.0, 1046.5, 784.0, 1046.5, 1318.5];
+      const times = [0, 110, 220, 340, 500, 620, 760];
+      notes.forEach((n, i) => setTimeout(() => this.playTone(n, 0.32, "triangle", 0.32), times[i]));
+    }
+
+    startMusic(mapObj) {
+      if (mapObj) this.currentMap = mapObj;
+      this.stopMusic();
+      if (!this.musicEnabled) return;
+      const bpm = this.currentMap.musicTempo || 135;
+      const interval = Math.round((60 / bpm) * 500); // 8th notes
+      const pattern = [0, 2, 3, 5, 3, 2, 4, 2, 0, 3, 4, 5, 4, 3, 1, 2];
+      this.musicTimer = setInterval(() => {
+        if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
+        const scale = this.currentMap.scale;
+        const idx = pattern[this.step % pattern.length] % scale.length;
+        // Shamisen pluck melody
+        this.playTone(scale[idx], 0.18, "music", 0.085);
+        // Taiko rhythm on beats 0, 3, 4, 6
+        const b = this.step % 8;
+        if (b === 0 || b === 4) this.playDrum(0.11, 95);
+        else if (b === 3 || b === 6) this.playDrum(0.06, 155);
+        this.step++;
+      }, interval);
+    }
+
+    stopMusic() {
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    }
+  }
+  const audio = new NinjaAudio();
+
+  // =========================================================================
+  // 3. PROCEDURAL ANIME SPRITE ENGINE (IDLE / RUN / VICTORY / DEFEAT)
+  // =========================================================================
+  function drawNinjaSprite(ctx, char, x, y, scale, anim, timeSec, opts={}) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const t = timeSec;
+    const isRun = anim === "run";
+    const isVic = anim === "victory";
+    const isDef = anim === "defeat";
+    const isJump = opts.jumping || false;
+
+    // Aura glow (if chakra boost, victory, or turn spotlight)
+    if (opts.aura || isVic) {
+      const auraR = 32 + Math.sin(t * 10) * 5;
+      const grad = ctx.createRadialGradient(0, -10, 4, 0, -10, auraR);
+      grad.addColorStop(0, (opts.auraColor || char.accent) + "aa");
+      grad.addColorStop(0.55, char.color + "55");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, -10, auraR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.beginPath();
+    ctx.ellipse(0, 22, isJump ? 12 : 17, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vertical bob / jump / victory bounce / defeat slump
+    let bobY = Math.sin(t * 5) * 1.8;
+    let bodyTilt = 0;
+    if (isRun) {
+      bobY = -Math.abs(Math.sin(t * 16)) * 4.5;
+      bodyTilt = 0.28; // Iconic Naruto forward lean!
+    } else if (isVic) {
+      bobY = -Math.abs(Math.sin(t * 8)) * 12;
+      bodyTilt = Math.sin(t * 8) * 0.08;
+    } else if (isDef) {
+      bobY = 5;
+      bodyTilt = -0.18 + Math.sin(t * 12) * 0.05;
+    }
+    if (isJump) {
+      bobY -= opts.jumpHeight || 22;
+      bodyTilt = (opts.jumpSpin || 0);
+    }
+
+    ctx.translate(0, bobY);
+    ctx.rotate(bodyTilt);
+
+    // Gaara Sand Gourd or Jiraiya Scroll on back
+    if (char.gourd) {
+      ctx.fillStyle = "#c89b6d";
+      ctx.strokeStyle = "#5c3b1e";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-12, -2, 7.5, 11, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-15, -13, 5.5, 6.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (char.scroll) {
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.6;
+      ctx.save(); ctx.rotate(-0.35);
+      ctx.fillRect(-17, -15, 9, 24);
+      ctx.strokeRect(-17, -15, 9, 24);
+      ctx.restore();
+    }
+
+    // Flowing headband tails behind head
+    const tailWave = Math.sin(t * (isRun ? 20 : 7)) * 4;
+    if (char.headband) {
+      ctx.strokeStyle = char.headband;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-10, -22);
+      ctx.quadraticCurveTo(-20, -22 + tailWave, -27, -17 - tailWave * 0.6);
+      ctx.stroke();
+    }
+
+    // LEGS (Animated stride)
+    const legSwing = isRun ? Math.sin(t * 18) * 11 : (isVic ? 3 : 0);
+    ctx.lineCap = "round";
+    // Back leg
+    ctx.strokeStyle = char.pants;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(-3, 7);
+    ctx.lineTo(-4 - legSwing, 20);
+    ctx.stroke();
+    // Front leg
+    ctx.beginPath();
+    ctx.moveTo(4, 7);
+    ctx.lineTo(5 + legSwing, 20);
+    ctx.stroke();
+
+    // Rock Lee orange leg warmers
+    if (char.legWarmers) {
+      ctx.strokeStyle = char.legWarmers;
+      ctx.lineWidth = 5.8;
+      ctx.beginPath(); ctx.moveTo(-4 - legSwing * 0.6, 15); ctx.lineTo(-4 - legSwing, 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5 + legSwing * 0.6, 15); ctx.lineTo(5 + legSwing, 20); ctx.stroke();
+    }
+
+    // Ninja sandals
+    ctx.fillStyle = "#111827";
+    ctx.beginPath(); ctx.ellipse(-4 - legSwing + 2, 21, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5 + legSwing + 2, 21, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // TORSO / CLOAK / ARMOR
+    ctx.fillStyle = char.outfit;
+    ctx.beginPath();
+    ctx.roundRect(-9, -9, 18, 18, 5);
+    ctx.fill();
+
+    // Special Cloak details
+    if (char.cloak === "akatsuki") {
+      // Akatsuki red cloud
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(2, 0, 3.2, 0, Math.PI * 2); ctx.arc(-2, 1, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.7; ctx.stroke();
+    } else if (char.cloak === "hokage") {
+      // Minato white cloak red flame hem
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(-9, 9); ctx.lineTo(-5, 3); ctx.lineTo(0, 9); ctx.lineTo(5, 3); ctx.lineTo(9, 9);
+      ctx.closePath(); ctx.fill();
+    } else if (char.cloak === "rope") {
+      // Sasuke purple rope belt
+      ctx.strokeStyle = "#8b5cf6"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-9, 4); ctx.lineTo(9, 4); ctx.stroke();
+    } else if (char.armor) {
+      // Madara samurai red plates
+      ctx.strokeStyle = "#1f1218"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.moveTo(-9, 3); ctx.lineTo(9, 3); ctx.stroke();
+    } else {
+      // Jacket collar / zipper accent
+      ctx.strokeStyle = char.accent; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 8); ctx.stroke();
+    }
+
+    // ARMS (Naruto Run: arms streaming behind! Victory: arms raised!)
+    ctx.strokeStyle = char.outfit;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    if (isRun) {
+      ctx.moveTo(-2, -5);
+      ctx.lineTo(-18, -1 + Math.sin(t * 16) * 2);
+    } else if (isVic) {
+      ctx.moveTo(-7, -5); ctx.lineTo(-14, -18 + Math.sin(t * 10) * 2);
+      ctx.moveTo(7, -5); ctx.lineTo(15, -19 - Math.sin(t * 10) * 2);
+    } else if (isDef) {
+      ctx.moveTo(-7, -5); ctx.lineTo(-9, 8);
+      ctx.moveTo(7, -5); ctx.lineTo(9, 8);
+    } else {
+      ctx.moveTo(-7, -5); ctx.lineTo(-11, 4 + Math.sin(t * 4) * 1.5);
+      ctx.moveTo(7, -5); ctx.lineTo(11, 4 - Math.sin(t * 4) * 1.5);
+    }
+    ctx.stroke();
+
+    // HEAD
+    ctx.fillStyle = char.skin;
+    ctx.beginPath();
+    ctx.arc(0, -19, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face details
+    if (char.mask) {
+      // Kakashi lower face mask
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, -18, 11.2, 0.15, Math.PI - 0.15);
+      ctx.fill();
+    }
+    if (char.whiskers) {
+      ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1;
+      [-1, 1].forEach(side => {
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.moveTo(side * 5, -16 + k * 2.2);
+          ctx.lineTo(side * 9.5, -15.5 + k * 2.2);
+          ctx.stroke();
+        }
+      });
+    }
+    if (char.faceMarks) {
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-5, -16); ctx.lineTo(-5, -11); ctx.moveTo(5, -16); ctx.lineTo(5, -11); ctx.stroke();
+    }
+
+    // Eyes
+    const blink = (!isRun && !isVic && Math.sin(t * 2.1) > 0.97);
+    if (isDef) {
+      // X / dizzy eyes
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.6;
+      [-4, 4].forEach(ex => {
+        ctx.beginPath(); ctx.moveTo(ex-2, -20); ctx.lineTo(ex+2, -16); ctx.moveTo(ex+2, -20); ctx.lineTo(ex-2, -16); ctx.stroke();
+      });
+    } else if (blink) {
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-6, -18); ctx.lineTo(-2, -18); ctx.moveTo(2, -18); ctx.lineTo(6, -18); ctx.stroke();
+    } else {
+      // Left eye (hidden if Kakashi tilted band)
+      if (!char.tiltBand) {
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(-4, -18.5, 2.7, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = char.eyeColor; ctx.beginPath(); ctx.arc(-3.5, -18.5, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Right eye
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(4.5, -18.5, 2.7, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = char.eyeColor; ctx.beginPath(); ctx.arc(5, -18.5, 1.5, 0, Math.PI * 2); ctx.fill();
+      if (char.thickBrows) {
+        ctx.strokeStyle = "#000"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-7, -22); ctx.lineTo(-1, -21.5); ctx.moveTo(1.5, -21.5); ctx.lineTo(7.5, -22); ctx.stroke();
+      }
+    }
+
+    // Smile / expression
+    if (!char.mask) {
+      ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      if (isVic) ctx.arc(0.5, -14.5, 3.2, 0.1, Math.PI - 0.1);
+      else if (isDef) ctx.arc(0.5, -11.5, 2.8, Math.PI + 0.3, -0.3);
+      else { ctx.moveTo(-2, -13.5); ctx.lineTo(3, -13.5); }
+      ctx.stroke();
+    }
+
+    // HAIR GEOMETRY BY STYLE
+    ctx.fillStyle = char.hair;
+    ctx.beginPath();
+    if (char.hairStyle === "spiky" || char.hairStyle === "minato_spiky") {
+      ctx.moveTo(-11, -22);
+      ctx.lineTo(-14, -30); ctx.lineTo(-6, -28); ctx.lineTo(-4, -36);
+      ctx.lineTo(2, -29); ctx.lineTo(8, -35); ctx.lineTo(9, -27);
+      ctx.lineTo(15, -28); ctx.lineTo(11, -20); ctx.closePath();
+    } else if (char.hairStyle === "duckbutt") {
+      ctx.moveTo(-11, -20); ctx.lineTo(-17, -28); ctx.lineTo(-8, -28);
+      ctx.lineTo(-10, -35); ctx.lineTo(0, -31); ctx.lineTo(9, -31);
+      ctx.lineTo(12, -20); ctx.lineTo(10, -14); ctx.lineTo(7, -22); ctx.lineTo(-7, -22); ctx.closePath();
+    } else if (char.hairStyle === "tall_spiky") {
+      ctx.moveTo(-11, -22); ctx.lineTo(-15, -34); ctx.lineTo(-4, -32);
+      ctx.lineTo(0, -40); ctx.lineTo(7, -33); ctx.lineTo(14, -36); ctx.lineTo(11, -22); ctx.closePath();
+    } else if (char.hairStyle === "bob" || char.hairStyle === "hinata_bob") {
+      ctx.arc(0, -21, 12.5, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.lineTo(12, -11); ctx.lineTo(8, -12); ctx.lineTo(8, -22);
+      ctx.lineTo(-8, -22); ctx.lineTo(-8, -12); ctx.lineTo(-12, -11); ctx.closePath();
+    } else if (char.hairStyle === "long_dark" || char.hairStyle === "wild_long" || char.hairStyle === "jiraiya_wild") {
+      const spread = char.hairStyle === "long_dark" ? 13 : 18;
+      ctx.moveTo(-spread, -5); ctx.lineTo(-14, -26); ctx.lineTo(-6, -34);
+      ctx.lineTo(2, -35); ctx.lineTo(11, -32); ctx.lineTo(14, -22);
+      ctx.lineTo(spread - 2, -6); ctx.lineTo(9, -15); ctx.lineTo(8, -23);
+      ctx.lineTo(-8, -23); ctx.lineTo(-9, -14); ctx.closePath();
+    } else if (char.hairStyle === "bowl") {
+      ctx.arc(0, -21, 12.3, Math.PI, 0);
+      ctx.lineTo(12, -21); ctx.lineTo(-12, -21); ctx.closePath();
+    } else if (char.hairStyle === "ponytail") {
+      ctx.arc(0, -22, 11.5, Math.PI, 0);
+      ctx.moveTo(-4, -31); ctx.lineTo(-16, -39); ctx.lineTo(-8, -28); ctx.closePath();
+    } else {
+      ctx.arc(0, -22, 12.2, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.lineTo(8, -32); ctx.lineTo(0, -29); ctx.lineTo(-7, -33); ctx.closePath();
+    }
+    ctx.fill();
+
+    // Headband plate
+    if (char.headband) {
+      ctx.save();
+      if (char.tiltBand) ctx.rotate(-0.22);
+      ctx.fillStyle = char.headband;
+      ctx.fillRect(-11.2, -25.5, 22.4, 4.6);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-5.5, -25, 11, 3.6);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-2.5, -23.8, 5, 1.2);
+      ctx.restore();
+    } else if (char.kanji) {
+      ctx.fillStyle = "#dc2626";
+      ctx.font = "bold 7px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(char.kanji, 3, -22.5);
+    }
+
+    // Rasengan / Chidori hand orb when running fast or victory!
+    if ((isRun && opts.boosted) || isVic) {
+      const orbColor = char.accessory === "chidori" || char.accessory === "lightning" ? "#38bdf8" : char.accent;
+      ctx.fillStyle = orbColor;
+      ctx.shadowColor = orbColor;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(14, isVic ? -20 : -4, 4.5 + Math.sin(t * 18) * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 4. MAP SCENERY RENDERER (5 ICONIC NARUTO MAPS WITH PARALLAX & OBSTACLES)
+  // =========================================================================
+  function drawMapBackground(ctx, mapId, w, h, scrollX, timeSec, laneCount=0) {
+    ctx.save();
+
+    if (mapId === "academy") {
+      // Bright Konoha sky
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+      sky.addColorStop(0, "#1d8fe1");
+      sky.addColorStop(1, "#9be2ff");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Soft clouds
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 220 - scrollX * 0.12) % (w + 180) + (w + 180)) % (w + 180) - 90;
+        const cy = h * 0.12 + (i % 3) * 16;
+        ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI*2); ctx.arc(cx+18, cy-5, 24, 0, Math.PI*2); ctx.arc(cx+38, cy, 18, 0, Math.PI*2); ctx.fill();
+      }
+
+      // Hokage Rock silhouette
+      ctx.fillStyle = "#8f6f58";
+      ctx.beginPath();
+      ctx.moveTo(0, h*0.42); ctx.lineTo(w*0.18, h*0.16); ctx.lineTo(w*0.42, h*0.14);
+      ctx.lineTo(w*0.68, h*0.18); ctx.lineTo(w*0.88, h*0.24); ctx.lineTo(w, h*0.42);
+      ctx.closePath(); ctx.fill();
+      // Carved stone faces hint
+      ctx.fillStyle = "#a8876d";
+      for (let f = 0; f < 4; f++) {
+        ctx.fillRect(w*0.22 + f*w*0.11, h*0.21, w*0.065, h*0.12);
+      }
+
+      // Konoha Academy building roofs
+      const bShift = (scrollX * 0.25) % 240;
+      for (let bx = -bShift - 120; bx < w + 240; bx += 240) {
+        ctx.fillStyle = "#f4e7d3"; ctx.fillRect(bx + 20, h*0.29, 130, h*0.16);
+        ctx.fillStyle = "#c0392b";
+        ctx.beginPath(); ctx.moveTo(bx+8, h*0.30); ctx.lineTo(bx+85, h*0.21); ctx.lineTo(bx+162, h*0.30); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#334155";
+        for (let win = 0; win < 3; win++) ctx.fillRect(bx + 36 + win*34, h*0.33, 20, 14);
+      }
+
+      // Courtyard dirt track
+      const groundY = h * 0.43;
+      const gGrad = ctx.createLinearGradient(0, groundY, 0, h);
+      gGrad.addColorStop(0, "#d4a36a"); gGrad.addColorStop(1, "#9c6b3b");
+      ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, w, h - groundY);
+
+      // Drifting sakura petals
+      ctx.fillStyle = "#ff9ec7";
+      for (let p = 0; p < 18; p++) {
+        const px = ((p * 87 + timeSec * 42 - scrollX * 0.3) % (w + 40) + (w + 40)) % (w + 40) - 20;
+        const py = ((p * 43 + timeSec * 24 + Math.sin(timeSec*2+p)*12) % h);
+        ctx.beginPath(); ctx.ellipse(px, py, 4.5, 2.5, timeSec + p, 0, Math.PI*2); ctx.fill();
+      }
+
+    } else if (mapId === "konoha") {
+      // Sunset Konoha Village
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+      sky.addColorStop(0, "#ff5e3a"); sky.addColorStop(0.6, "#ff9f43"); sky.addColorStop(1, "#ffe29f");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Sun disc
+      ctx.fillStyle = "rgba(255,245,190,0.75)";
+      ctx.beginPath(); ctx.arc(w*0.8, h*0.18, Math.min(w,h)*0.11, 0, Math.PI*2); ctx.fill();
+
+      // Konoha village skyline & Ichiraku shops
+      const shift = (scrollX * 0.32) % 210;
+      for (let x = -shift - 210; x < w + 210; x += 210) {
+        ctx.fillStyle = "#5c3d2e"; ctx.fillRect(x+10, h*0.24, 95, h*0.22);
+        ctx.fillStyle = "#2d6a4f"; ctx.fillRect(x+115, h*0.28, 80, h*0.18);
+        // Red Torii / Ramen awning
+        ctx.fillStyle = "#d92626"; ctx.fillRect(x+12, h*0.33, 90, 8);
+        // Hanging warm lantern
+        ctx.fillStyle = "#ffdd57";
+        ctx.beginPath(); ctx.arc(x+55, h*0.38, 6, 0, Math.PI*2); ctx.fill();
+      }
+
+      // Cobblestone road
+      const groundY = h * 0.43;
+      const gGrad = ctx.createLinearGradient(0, groundY, 0, h);
+      gGrad.addColorStop(0, "#5c5750"); gGrad.addColorStop(1, "#35322e");
+      ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, w, h - groundY);
+
+      // Swirling autumn leaves
+      ctx.fillStyle = "#ff6b1a";
+      for (let l = 0; l < 14; l++) {
+        const lx = ((l * 110 - timeSec * 55) % (w+40) + (w+40)) % (w+40) - 20;
+        const ly = (l * 53 + Math.sin(timeSec*3+l)*18) % h;
+        ctx.beginPath(); ctx.ellipse(lx, ly, 5, 2.5, timeSec*2+l, 0, Math.PI*2); ctx.fill();
+      }
+
+    } else if (mapId === "forest") {
+      // Forest of Death — deep emerald twilight
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#081c18"); sky.addColorStop(0.45, "#12352c"); sky.addColorStop(1, "#0b1a14");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Giant twisted trees
+      const shift = (scrollX * 0.28) % 150;
+      for (let tx = -shift - 150; tx < w + 150; tx += 150) {
+        ctx.fillStyle = "#162d24";
+        ctx.fillRect(tx + 25, 0, 46, h * 0.46);
+        ctx.fillStyle = "#0e221b";
+        ctx.beginPath(); ctx.arc(tx + 48, h*0.1, 68, 0, Math.PI*2); ctx.fill();
+      }
+
+      // Forest path & wooden bridge planks
+      const groundY = h * 0.43;
+      ctx.fillStyle = "#263829"; ctx.fillRect(0, groundY, w, h - groundY);
+      // Mist band
+      const mist = ctx.createLinearGradient(0, groundY - 22, 0, groundY + 18);
+      mist.addColorStop(0, "rgba(120,255,210,0)"); mist.addColorStop(0.5, "rgba(120,255,210,0.16)"); mist.addColorStop(1, "rgba(120,255,210,0)");
+      ctx.fillStyle = mist; ctx.fillRect(0, groundY - 22, w, 40);
+
+      // Fireflies
+      for (let f = 0; f < 20; f++) {
+        const fx = ((f * 93 + Math.sin(timeSec + f) * 30) % w + w) % w;
+        const fy = (f * 37 + Math.cos(timeSec * 1.4 + f) * 16) % h;
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 3 + f));
+        ctx.fillStyle = `rgba(170, 255, 80, ${alpha})`;
+        ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, Math.PI*2); ctx.fill();
+      }
+
+    } else if (mapId === "valley") {
+      // Final Valley — Stormy twilight, Giant Statues, Roaring Waterfall
+      const sky = ctx.createLinearGradient(0, 0, 0, h*0.52);
+      sky.addColorStop(0, "#0f172a"); sky.addColorStop(0.55, "#283b5c"); sky.addColorStop(1, "#4f6d94");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Left & Right Canyon Cliffs
+      ctx.fillStyle = "#2c3445";
+      ctx.fillRect(0, h*0.08, w*0.24, h*0.38);
+      ctx.fillRect(w*0.76, h*0.08, w*0.24, h*0.38);
+
+      // Animated Center Waterfall!
+      const wfX = w * 0.24, wfW = w * 0.52;
+      const wfGrad = ctx.createLinearGradient(0, h*0.08, 0, h*0.45);
+      wfGrad.addColorStop(0, "#38bdf8"); wfGrad.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = wfGrad; ctx.fillRect(wfX, h*0.08, wfW, h*0.38);
+      // Waterfall foam streaks
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 3;
+      for (let s = 0; s < 14; s++) {
+        const sx = wfX + (s + 0.5) * (wfW / 14);
+        const sy = h*0.08 + ((timeSec * 130 + s * 31) % (h*0.32));
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, Math.min(h*0.44, sy + 24)); ctx.stroke();
+      }
+
+      // Iconic Giant Statues (Hashirama Left & Madara Right)
+      ctx.fillStyle = "#475569";
+      // Left statue silhouette
+      ctx.beginPath();
+      ctx.moveTo(w*0.12, h*0.44); ctx.lineTo(w*0.14, h*0.18); ctx.lineTo(w*0.18, h*0.11);
+      ctx.lineTo(w*0.23, h*0.18); ctx.lineTo(w*0.25, h*0.44); ctx.closePath(); ctx.fill();
+      // Right statue silhouette
+      ctx.beginPath();
+      ctx.moveTo(w*0.75, h*0.44); ctx.lineTo(w*0.77, h*0.18); ctx.lineTo(w*0.82, h*0.11);
+      ctx.lineTo(w*0.86, h*0.18); ctx.lineTo(w*0.88, h*0.44); ctx.closePath(); ctx.fill();
+
+      // River water track
+      const groundY = h * 0.43;
+      const rGrad = ctx.createLinearGradient(0, groundY, 0, h);
+      rGrad.addColorStop(0, "#0c4a6e"); rGrad.addColorStop(1, "#082f49");
+      ctx.fillStyle = rGrad; ctx.fillRect(0, groundY, w, h - groundY);
+
+      // Animated water foam & spray
+      ctx.fillStyle = "rgba(224,242,254,0.45)";
+      for (let m = 0; m < 16; m++) {
+        const mx = wfX + (m * 37) % wfW;
+        const mr = 8 + Math.sin(timeSec * 6 + m) * 4;
+        ctx.beginPath(); ctx.arc(mx, groundY + 2, mr, 0, Math.PI*2); ctx.fill();
+      }
+
+    } else {
+      // Mount Myōboku — Surreal golden-violet sage sanctuary
+      const sky = ctx.createLinearGradient(0, 0, 0, h*0.5);
+      sky.addColorStop(0, "#2e1065"); sky.addColorStop(0.55, "#9d174d"); sky.addColorStop(1, "#f59e0b");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Giant surreal toad-rock spires
+      const shift = (scrollX * 0.2) % 220;
+      ctx.fillStyle = "#4c1d4b";
+      for (let x = -shift - 180; x < w + 220; x += 220) {
+        ctx.beginPath();
+        ctx.moveTo(x+30, h*0.44); ctx.lineTo(x+55, h*0.13); ctx.lineTo(x+95, h*0.11); ctx.lineTo(x+120, h*0.44);
+        ctx.closePath(); ctx.fill();
+        // Floating sage stone ring
+        const fy = h*0.16 + Math.sin(timeSec*2 + x)*5;
+        ctx.fillStyle = "#7e22ce";
+        ctx.beginPath(); ctx.ellipse(x+165, fy, 26, 9, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#4c1d4b";
+      }
+
+      // Sage stone mountain path
+      const groundY = h * 0.43;
+      const gGrad = ctx.createLinearGradient(0, groundY, 0, h);
+      gGrad.addColorStop(0, "#5b3a66"); gGrad.addColorStop(1, "#2b1636");
+      ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, w, h - groundY);
+
+      // Rising golden Natural Energy (Senjutsu) orbs
+      for (let e = 0; e < 22; e++) {
+        const ex = (e * 73 + Math.sin(timeSec + e)*16) % w;
+        const ey = h - ((timeSec * 36 + e * 41) % h);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.72)";
+        ctx.beginPath(); ctx.arc(ex, ey, 2.8, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    // Track lane lines if laneCount > 0
+    if (laneCount > 0) {
+      const trackTop = h * 0.43;
+      const trackH = h - trackTop;
+      const laneH = trackH / laneCount;
+
+      // Top curb border
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(0, trackTop, w, 3);
+
+      // Lane dividers
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.setLineDash([12, 10]);
+      ctx.lineWidth = 1.5;
+      for (let i = 1; i < laneCount; i++) {
+        const ly = trackTop + i * laneH;
+        ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore();
+  }
+
+  function drawObstacle(ctx, type, x, y, destroyed=false) {
+    if (destroyed) return;
+    ctx.save();
+    ctx.translate(x, y);
+    if (type === "dummy") {
+      // Wooden training post
+      ctx.fillStyle = "#8b5a2b"; ctx.fillRect(-5, -18, 10, 22);
+      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(0, -12, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -12, 2.2, 0, Math.PI*2); ctx.fill();
+    } else if (type === "barrel") {
+      ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.roundRect(-8, -14, 16, 18, 3); ctx.fill();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-8, -9); ctx.lineTo(8, -9); ctx.moveTo(-8, -2); ctx.lineTo(8, -2); ctx.stroke();
+    } else if (type === "root") {
+      ctx.strokeStyle = "#3f2e21"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-10, 4); ctx.quadraticCurveTo(0, -16, 10, 4); ctx.stroke();
+      ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-4, -8, 3, 0, Math.PI*2); ctx.fill();
+    } else if (type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(-11, 4); ctx.lineTo(-6, -12); ctx.lineTo(4, -14); ctx.lineTo(11, 4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-13, 5); ctx.lineTo(13, 5); ctx.stroke();
+    } else {
+      // Toad sage stone statue
+      ctx.fillStyle = "#a855f7";
+      ctx.beginPath(); ctx.ellipse(0, -6, 9, 10, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(-3, -11, 2, 0, Math.PI*2); ctx.arc(3, -11, 2, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 5. DUAL-ENGINE REAL-TIME MULTIPLAYER (SOCKET.IO + BROADCASTCHANNEL)
+  // =========================================================================
+  class RoomNetwork {
+    constructor() {
+      this.mode = "local"; // "local" | "broadcast" | "socketio"
+      this.socket = null;
+      this.channel = null;
+      this.roomCode = null;
+      this.isHost = false;
+      this.clientId = sessionStorage.getItem("nqr_client_id") || ("P_" + Math.random().toString(36).slice(2, 8).toUpperCase());
+      sessionStorage.setItem("nqr_client_id", this.clientId);
+      this.onMessage = null;
+      this.initSocketIfAvailable();
+    }
+
+    initSocketIfAvailable() {
+      if (typeof window.io === "function" && !window.__OFFLINE_HTML__) {
+        try {
+          this.socket = window.io({ reconnection: true, reconnectionAttempts: 5 });
+          this.socket.on("connect", () => {
+            this.mode = "socketio";
+            document.getElementById("net-status-pill").textContent = "🟢 Servidor Socket.IO Conectado";
+            // Auto-reconnect if we had a room in session
+            const savedRoom = sessionStorage.getItem("nqr_room_code");
+            if (savedRoom && state.inRoom) {
+              this.socket.emit("reconnect_room", { roomCode: savedRoom, clientId: this.clientId });
+            }
+          });
+          this.socket.on("room_event", (payload) => {
+            if (this.onMessage) this.onMessage(payload);
+          });
+          this.socket.on("disconnect", () => {
+            if (this.mode === "socketio") showToast("⚠️ Conexión perdida. Intentando reconectar...");
+          });
+        } catch(e) { /* stay offline */ }
+      }
+    }
+
+    openRoom(code, isHost) {
+      this.closeRoom();
+      this.roomCode = code.toUpperCase();
+      this.isHost = isHost;
+      sessionStorage.setItem("nqr_room_code", this.roomCode);
+
+      if (this.socket && this.socket.connected) {
+        this.mode = "socketio";
+        this.socket.emit(isHost ? "create_room" : "join_room", {
+          roomCode: this.roomCode,
+          clientId: this.clientId,
+          playerName: document.getElementById("input-my-name").value.trim() || "Shinobi"
+        });
+      } else {
+        this.mode = "broadcast";
+        this.channel = new BroadcastChannel("nqr_room_" + this.roomCode);
+        this.channel.onmessage = (ev) => {
+          if (ev.data && ev.data.sender !== this.clientId && this.onMessage) {
+            this.onMessage(ev.data);
+          }
+        };
+      }
+    }
+
+    send(type, data={}) {
+      const payload = { type, data, roomCode: this.roomCode, sender: this.clientId, ts: Date.now() };
+      if (this.mode === "socketio" && this.socket && this.socket.connected) {
+        this.socket.emit("room_event", payload);
+      } else if (this.mode === "broadcast" && this.channel) {
+        this.channel.postMessage(payload);
+      }
+    }
+
+    closeRoom() {
+      if (this.channel) { this.channel.close(); this.channel = null; }
+      if (this.socket && this.socket.connected && this.roomCode) {
+        this.socket.emit("leave_room", { roomCode: this.roomCode, clientId: this.clientId });
+      }
+      this.roomCode = null;
+      this.isHost = false;
+      sessionStorage.removeItem("nqr_room_code");
+    }
+  }
+  const net = new RoomNetwork();
+
+  // =========================================================================
+  // 6. APPLICATION STATE
+  // =========================================================================
+  const state = {
+    screen: "menu",
+    gameMode: "local", // "local" | "multi"
+    inRoom: false,
+    selectedSlotIdx: 0,
+    allowDuplicates: false,
+    selectedMapId: "academy",
+    config: {
+      goalPoints: 100,
+      timeLimit: 20,
+      difficulty: "map",
+      categories: ["Matemáticas", "Geografía", "Idiomas", "Ciencias"],
+      abilitiesEnabled: true,
+      obstaclesEnabled: true
+    },
+    players: [
+      { id: "p1", clientId: net.clientId, name: "Jugador 1", isBot: false, charId: "naruto", ready: true },
+      { id: "p2", clientId: "bot_2", name: "Sasuke Bot", isBot: true, charId: "sasuke", ready: true }
+    ],
+    // Live Race State
+    race: null
+  };
+
+  // =========================================================================
+  // 7. UI HELPERS & NAVIGATION
+  // =========================================================================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function switchScreen(name) {
+    state.screen = name;
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen-" + name).classList.add("active");
+    if (name === "menu") {
+      audio.stopMusic();
+    }
+  }
+
+  function getChar(id) { return CHARACTERS.find(c => c.id === id) || CHARACTERS[0]; }
+  function getMap(id) { return MAPS.find(m => m.id === id) || MAPS[0]; }
+
+  // =========================================================================
+  // 8. MENU BACKGROUND & SHOWCASE ANIMATION
+  // =========================================================================
+  const menuBgCanvas = document.getElementById("menu-bg-canvas");
+  const menuBgCtx = menuBgCanvas.getContext("2d");
+  const showcaseCanvas = document.getElementById("menu-showcase-canvas");
+  const showcaseCtx = showcaseCanvas.getContext("2d");
+
+  const menuEmbers = Array.from({ length: 48 }, () => ({
+    x: Math.random(), y: Math.random(), r: 1.5 + Math.random()*3,
+    vx: (Math.random() - 0.5) * 0.0004, vy: -0.0005 - Math.random()*0.001,
+    hue: Math.random() > 0.35 ? 28 : 195
+  }));
+
+  function resizeMenuCanvases() {
+    menuBgCanvas.width = window.innerWidth;
+    menuBgCanvas.height = window.innerHeight;
+    if (showcaseCanvas.clientWidth > 0) {
+      showcaseCanvas.width = showcaseCanvas.clientWidth;
+      showcaseCanvas.height = showcaseCanvas.clientHeight;
+    }
+  }
+  window.addEventListener("resize", () => { resizeMenuCanvases(); resizeRaceCanvas(); });
+  resizeMenuCanvases();
+
+  function animateMenu(nowMs) {
+    const t = nowMs / 1000;
+    if (state.screen === "menu") {
+      const w = menuBgCanvas.width, h = menuBgCanvas.height;
+      const g = menuBgCtx.createRadialGradient(w*0.5, h*0.35, 30, w*0.5, h*0.5, Math.max(w, h)*0.75);
+      g.addColorStop(0, "#1c1230"); g.addColorStop(0.55, "#0b1020"); g.addColorStop(1, "#05070e");
+      menuBgCtx.fillStyle = g; menuBgCtx.fillRect(0, 0, w, h);
+
+      // Rotating chakra ring
+      menuBgCtx.save();
+      menuBgCtx.translate(w*0.5, h*0.48);
+      menuBgCtx.rotate(t * 0.12);
+      menuBgCtx.strokeStyle = "rgba(255,120,0,0.12)";
+      menuBgCtx.lineWidth = 2;
+      menuBgCtx.setLineDash([18, 12]);
+      menuBgCtx.beginPath(); menuBgCtx.arc(0, 0, Math.min(w, h)*0.36, 0, Math.PI*2); menuBgCtx.stroke();
+      menuBgCtx.strokeStyle = "rgba(0,212,255,0.1)";
+      menuBgCtx.beginPath(); menuBgCtx.arc(0, 0, Math.min(w, h)*0.44, 0, Math.PI*2); menuBgCtx.stroke();
+      menuBgCtx.restore();
+
+      // Floating chakra embers
+      menuEmbers.forEach(e => {
+        e.x = (e.x + e.vx + 1) % 1;
+        e.y = (e.y + e.vy + 1) % 1;
+        menuBgCtx.fillStyle = `hsla(${e.hue}, 100%, 62%, 0.65)`;
+        menuBgCtx.beginPath(); menuBgCtx.arc(e.x * w, e.y * h, e.r, 0, Math.PI*2); menuBgCtx.fill();
+      });
+
+      // Running shinobi parade inside hero card!
+      if (showcaseCanvas.width > 0) {
+        const sw = showcaseCanvas.width, sh = showcaseCanvas.height;
+        drawMapBackground(showcaseCtx, "konoha", sw, sh, t * 115, t, 0);
+        const parade = [CHARACTERS[0], CHARACTERS[1], CHARACTERS[2], CHARACTERS[3], CHARACTERS[9], CHARACTERS[5]];
+        parade.forEach((ch, idx) => {
+          const px = ((t * 105 + idx * (sw / parade.length)) % (sw + 80)) - 40;
+          drawNinjaSprite(showcaseCtx, ch, px, sh * 0.72, 1.05, "run", t + idx * 0.4, { boosted: idx % 2 === 0 });
+        });
+      }
+    }
+    requestAnimationFrame(animateMenu);
+  }
+  requestAnimationFrame(animateMenu);
+
+  // =========================================================================
+  // 9. SETUP SCREEN RENDERING (PLAYERS, ROSTER, 5 MAPS, RULES)
+  // =========================================================================
+  function renderPlayerSlots() {
+    const cont = document.getElementById("player-slots-container");
+    cont.innerHTML = "";
+    state.players.forEach((p, idx) => {
+      const ch = getChar(p.charId);
+      const isSelected = state.selectedSlotIdx === idx;
+      const canEdit = (state.gameMode === "local") || (p.clientId === net.clientId) || net.isHost;
+
+      const slot = document.createElement("div");
+      slot.className = "player-slot" + (isSelected ? " selected-slot" : "");
+      slot.style.borderColor = isSelected ? ch.color : "rgba(255,255,255,0.12)";
+      slot.onclick = () => {
+        if (state.gameMode === "multi" && p.clientId !== net.clientId && !net.isHost) return;
+        state.selectedSlotIdx = idx;
+        audio.sfxClick();
+        renderPlayerSlots();
+        renderRoster();
+      };
+
+      const top = document.createElement("div");
+      top.className = "slot-top";
+
+      const av = document.createElement("canvas");
+      av.className = "slot-avatar";
+      av.width = 62; av.height = 62;
+      const avCtx = av.getContext("2d");
+      drawNinjaSprite(avCtx, ch, 31, 40, 0.92, "idle", performance.now()/1000 + idx, { aura: isSelected });
+
+      const meta = document.createElement("div");
+      meta.className = "slot-meta";
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = p.name;
+      inp.maxLength = 16;
+      inp.disabled = !canEdit;
+      inp.onclick = (e) => e.stopPropagation();
+      inp.oninput = (e) => {
+        p.name = e.target.value || `Jugador ${idx+1}`;
+        if (state.inRoom) broadcastLobbySync();
+      };
+
+      const cname = document.createElement("div");
+      cname.className = "slot-char-name";
+      cname.style.color = ch.color;
+      cname.textContent = `${ch.name} • ${ch.ability.icon} ${ch.ability.name}`;
+
+      meta.appendChild(inp);
+      meta.appendChild(cname);
+      top.appendChild(av);
+      top.appendChild(meta);
+
+      const bot = document.createElement("div");
+      bot.className = "slot-bottom";
+
+      if (state.gameMode === "local") {
+        const botToggle = document.createElement("button");
+        botToggle.className = "btn btn-sm";
+        botToggle.textContent = p.isBot ? "🤖 Bot IA" : "🎮 Humano";
+        botToggle.onclick = (e) => {
+          e.stopPropagation();
+          audio.sfxClick();
+          p.isBot = !p.isBot;
+          if (p.isBot && p.name.startsWith("Jugador")) p.name = ch.name.split(" ")[0] + " Bot";
+          if (!p.isBot && p.name.endsWith("Bot")) p.name = "Jugador " + (idx + 1);
+          renderPlayerSlots();
+        };
+        bot.appendChild(botToggle);
+      } else {
+        const tag = document.createElement("span");
+        tag.className = "badge";
+        tag.style.background = "rgba(0,212,255,0.16)";
+        tag.style.color = "var(--cyan)";
+        tag.textContent = p.clientId === net.clientId ? "TÚ" : (p.isBot ? "BOT" : "ONLINE");
+        bot.appendChild(tag);
+      }
+
+      const readyBtn = document.createElement("button");
+      readyBtn.className = "ready-pill " + (p.ready ? "is-ready" : "not-ready");
+      readyBtn.textContent = p.ready ? "✅ LISTO" : "⏳ ESPERANDO";
+      readyBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (!canEdit) return;
+        audio.sfxClick();
+        p.ready = !p.ready;
+        renderPlayerSlots();
+        if (state.inRoom) broadcastLobbySync();
+      };
+      bot.appendChild(readyBtn);
+
+      slot.appendChild(top);
+      slot.appendChild(bot);
+      cont.appendChild(slot);
+    });
+
+    document.querySelectorAll(".count-btn").forEach(b => {
+      const c = Number(b.dataset.count);
+      b.classList.toggle("btn-primary", state.players.length === c);
+    });
+  }
+
+  function renderRoster() {
+    const grid = document.getElementById("roster-grid");
+    grid.innerHTML = "";
+    const activePlayer = state.players[state.selectedSlotIdx] || state.players[0];
+
+    CHARACTERS.forEach((ch, i) => {
+      const ownerIdx = state.players.findIndex(p => p.charId === ch.id);
+      const isMine = activePlayer && activePlayer.charId === ch.id;
+      const isTakenByOther = ownerIdx !== -1 && ownerIdx !== state.selectedSlotIdx;
+      const locked = isTakenByOther && !state.allowDuplicates;
+
+      const card = document.createElement("div");
+      card.className = "char-card" + (isMine ? " char-picked" : "") + (locked ? " char-locked" : "");
+      if (isMine) card.style.borderColor = ch.color;
+
+      const c = document.createElement("canvas");
+      c.width = 68; c.height = 68;
+      drawNinjaSprite(c.getContext("2d"), ch, 34, 46, 0.96, isMine ? "run" : "idle", performance.now()/1000 + i*0.3, { aura: isMine });
+
+      const nm = document.createElement("div");
+      nm.className = "char-card-name";
+      nm.textContent = ch.name;
+
+      const ab = document.createElement("div");
+      ab.className = "char-card-ability";
+      ab.textContent = `${ch.ability.icon} ${ch.ability.name}`;
+
+      card.appendChild(c);
+      card.appendChild(nm);
+      card.appendChild(ab);
+
+      if (ownerIdx !== -1) {
+        const tag = document.createElement("span");
+        tag.className = "char-owner-tag";
+        tag.style.background = ch.color;
+        tag.textContent = "J" + (ownerIdx + 1);
+        card.appendChild(tag);
+      }
+
+      card.onclick = () => {
+        if (locked) {
+          showToast(`⚠️ ${ch.name} ya fue elegido. Activa "Permitir duplicados" si deseas repetir.`);
+          return;
+        }
+        if (!activePlayer) return;
+        audio.sfxClick();
+        activePlayer.charId = ch.id;
+        if (activePlayer.isBot) activePlayer.name = ch.name.split(" ")[0] + " Bot";
+        renderPlayerSlots();
+        renderRoster();
+        if (state.inRoom) broadcastLobbySync();
+      };
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderMaps() {
+    const grid = document.getElementById("maps-grid");
+    grid.innerHTML = "";
+    MAPS.forEach((m, idx) => {
+      const isSel = state.selectedMapId === m.id;
+      const card = document.createElement("div");
+      card.className = "map-card" + (isSel ? " selected-map" : "");
+
+      const cv = document.createElement("canvas");
+      cv.className = "map-preview-canvas";
+      cv.width = 260; cv.height = 112;
+      drawMapBackground(cv.getContext("2d"), m.id, 260, 112, 40, idx + 1.2, 2);
+      drawObstacle(cv.getContext("2d"), m.obstacleType, 185, 84);
+      drawNinjaSprite(cv.getContext("2d"), CHARACTERS[idx % CHARACTERS.length], 76, 80, 0.85, "run", 1.5);
+
+      const body = document.createElement("div");
+      body.className = "map-card-body";
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div class="map-card-title">${m.name}</div>
+          <span class="badge" style="background:${m.badgeColor}26;color:${m.badgeColor};border:1px solid ${m.badgeColor};">${m.diffLabel}</span>
+        </div>
+        <div class="map-card-desc">${m.desc}</div>
+        <div style="font-size:0.72rem;color:#b8c7e8;margin-top:auto;padding-top:4px;">
+          ⏱️ Rec: ${m.defaultTime}s • 🏁 Meta rec: ${m.defaultGoal} pts
+        </div>
+      `;
+      card.appendChild(cv);
+      card.appendChild(body);
+      card.onclick = () => {
+        if (state.gameMode === "multi" && state.inRoom && !net.isHost) {
+          showToast("Solo el anfitrión de la sala puede cambiar el mapa.");
+          return;
+        }
+        audio.sfxClick();
+        state.selectedMapId = m.id;
+        renderMaps();
+        audio.startMusic(m);
+        if (state.inRoom) broadcastLobbySync();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function setPlayerCount(count) {
+    const defaultChars = ["naruto", "sasuke", "sakura", "kakashi", "itachi", "gaara"];
+    while (state.players.length < count) {
+      const idx = state.players.length;
+      const used = new Set(state.players.map(p => p.charId));
+      const freeChar = CHARACTERS.find(c => !used.has(c.id))?.id || defaultChars[idx % defaultChars.length];
+      const ch = getChar(freeChar);
+      state.players.push({
+        id: "p" + (idx + 1),
+        clientId: "local_" + (idx + 1),
+        name: ch.name.split(" ")[0] + " Bot",
+        isBot: true,
+        charId: freeChar,
+        ready: true
+      });
+    }
+    if (state.players.length > count) {
+      state.players = state.players.slice(0, count);
+    }
+    if (state.selectedSlotIdx >= state.players.length) state.selectedSlotIdx = 0;
+    renderPlayerSlots();
+    renderRoster();
+  }
+
+  function readRulesFromUI() {
+    state.config.goalPoints = Number(document.getElementById("sel-goal-points").value);
+    state.config.timeLimit = Number(document.getElementById("sel-time-limit").value);
+    state.config.difficulty = document.getElementById("sel-difficulty").value;
+    state.config.abilitiesEnabled = document.getElementById("chk-abilities").checked;
+    state.config.obstaclesEnabled = document.getElementById("chk-obstacles").checked;
+    const activeCats = [...document.querySelectorAll(".cat-pill.active")].map(el => el.dataset.cat);
+    state.config.categories = activeCats.length ? activeCats : ["Matemáticas", "Geografía", "Idiomas", "Ciencias"];
+  }
+
+  function applyRulesToUI() {
+    document.getElementById("sel-goal-points").value = String(state.config.goalPoints);
+    document.getElementById("sel-time-limit").value = String(state.config.timeLimit);
+    document.getElementById("sel-difficulty").value = String(state.config.difficulty);
+    document.getElementById("chk-abilities").checked = state.config.abilitiesEnabled;
+    document.getElementById("chk-obstacles").checked = state.config.obstaclesEnabled;
+    document.getElementById("chk-allow-dupes").checked = state.allowDuplicates;
+    document.querySelectorAll(".cat-pill").forEach(el => {
+      el.classList.toggle("active", state.config.categories.includes(el.dataset.cat));
+    });
+  }
+
+  // =========================================================================
+  // 10. MULTIPLAYER ROOM SYNCHRONIZATION LOGIC
+  // =========================================================================
+  function broadcastLobbySync() {
+    if (!state.inRoom) return;
+    if (net.isHost) {
+      net.send("LOBBY_SYNC", {
+        players: state.players,
+        selectedMapId: state.selectedMapId,
+        allowDuplicates: state.allowDuplicates,
+        config: state.config
+      });
+    } else {
+      const me = state.players.find(p => p.clientId === net.clientId);
+      if (me) net.send("PLAYER_UPDATE", { player: me });
+    }
+  }
+
+  net.onMessage = (msg) => {
+    const { type, data } = msg;
+    if (type === "JOIN_REQUEST" && net.isHost) {
+      if (state.players.length >= 4) {
+        net.send("ROOM_FULL", { target: data.clientId });
+        return;
+      }
+      const exists = state.players.find(p => p.clientId === data.clientId);
+      if (!exists) {
+        const used = new Set(state.players.map(p => p.charId));
+        const freeChar = CHARACTERS.find(c => !used.has(c.id))?.id || "sasuke";
+        state.players.push({
+          id: "p" + (state.players.length + 1),
+          clientId: data.clientId,
+          name: data.name || "Shinobi",
+          isBot: false,
+          charId: freeChar,
+          ready: false
+        });
+        showToast(`🥷 ${data.name} se unió a la sala!`);
+      }
+      renderPlayerSlots(); renderRoster();
+      broadcastLobbySync();
+    } else if (type === "LOBBY_SYNC" && !net.isHost) {
+      state.players = data.players;
+      state.selectedMapId = data.selectedMapId;
+      state.allowDuplicates = data.allowDuplicates;
+      state.config = data.config;
+      const myIdx = state.players.findIndex(p => p.clientId === net.clientId);
+      if (myIdx !== -1) state.selectedSlotIdx = myIdx;
+      applyRulesToUI(); renderPlayerSlots(); renderRoster(); renderMaps();
+    } else if (type === "PLAYER_UPDATE" && net.isHost) {
+      const idx = state.players.findIndex(p => p.clientId === data.player.clientId);
+      if (idx !== -1) {
+        state.players[idx] = { ...state.players[idx], ...data.player };
+        renderPlayerSlots(); renderRoster();
+        broadcastLobbySync();
+      }
+    } else if (type === "ROOM_FULL" && data.target === net.clientId) {
+      showToast("❌ La sala ya alcanzó el máximo de 4 jugadores.");
+      leaveRoomUI();
+    } else if (type === "START_RACE") {
+      startRaceFromSnapshot(data);
+    } else if (type === "SUBMIT_ANSWER" && net.isHost && state.race) {
+      // Host validates answer authoritatively
+      handleAnswerSubmission(data.optionIndex, true);
+    } else if (type === "USE_ABILITY" && net.isHost && state.race) {
+      activateActivePlayerAbility(true);
+    } else if (type === "RACE_EVENT" && !net.isHost && state.race) {
+      applyRemoteRaceEvent(data);
+    }
+  };
+
+  function enterSetup(mode) {
+    audio.init();
+    audio.sfxClick();
+    state.gameMode = mode;
+    const mpPanel = document.getElementById("multiplayer-room-panel");
+    const badge = document.getElementById("setup-mode-badge");
+    const countCtrl = document.getElementById("player-count-control");
+
+    if (mode === "multi") {
+      mpPanel.style.display = "flex";
+      badge.textContent = "🌐 MULTIJUGADOR EN SALA";
+      badge.style.color = "var(--cyan)";
+      badge.style.borderColor = "var(--cyan)";
+      countCtrl.style.display = "none";
+      if (!state.inRoom) {
+        state.players = [{ id: "p1", clientId: net.clientId, name: document.getElementById("input-my-name").value || "Shinobi 1", isBot: false, charId: "naruto", ready: true }];
+        state.selectedSlotIdx = 0;
+      }
+    } else {
+      leaveRoomUI();
+      mpPanel.style.display = "none";
+      badge.textContent = "🔥 CARRERA LOCAL / BOTS IA";
+      badge.style.color = "#ff9a1f";
+      badge.style.borderColor = "#ff6a00";
+      countCtrl.style.display = "flex";
+      if (state.players.length < 2) setPlayerCount(2);
+    }
+
+    switchScreen("setup");
+    renderPlayerSlots();
+    renderRoster();
+    renderMaps();
+    applyRulesToUI();
+    audio.startMusic(getMap(state.selectedMapId));
+  }
+
+  function leaveRoomUI() {
+    net.closeRoom();
+    state.inRoom = false;
+    document.getElementById("room-join-create-controls").style.display = "flex";
+    document.getElementById("room-active-controls").style.display = "none";
+  }
+
+  // =========================================================================
+  // 11. QUESTION SELECTOR (NO DUPLICATES, ADAPTED TO MAP & CATEGORIES)
+  // =========================================================================
+  function buildQuestionPool() {
+    const map = getMap(state.selectedMapId);
+    const cats = new Set(state.config.categories);
+    let pool = QUESTION_BANK.filter(q => cats.has(q.cat));
+
+    if (state.config.difficulty === "map") {
+      // Primary weight on map difficulty & adjacent tier for dynamic pace
+      const d = map.diffNum;
+      const primary = pool.filter(q => q.diff === d);
+      const secondary = pool.filter(q => Math.abs(q.diff - d) === 1);
+      const rest = pool.filter(q => Math.abs(q.diff - d) > 1);
+      pool = [...shuffle(primary), ...shuffle(secondary), ...shuffle(rest)];
+    } else if (state.config.difficulty === "mixed") {
+      pool = shuffle(pool);
+    } else {
+      const target = Number(state.config.difficulty);
+      const exact = pool.filter(q => q.diff === target);
+      const others = pool.filter(q => q.diff !== target);
+      pool = [...shuffle(exact), ...shuffle(others)];
+    }
+    return pool;
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // =========================================================================
+  // 12. CORE RACE ENGINE (60 FPS CANVAS, OBSTACLES, PARTICLES, TURNS)
+  // =========================================================================
+  const raceCanvas = document.getElementById("race-canvas");
+  const raceCtx = raceCanvas.getContext("2d");
+
+  function resizeRaceCanvas() {
+    if (!raceCanvas || !raceCanvas.parentElement) return;
+    const rect = raceCanvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      raceCanvas.width = rect.width;
+      raceCanvas.height = rect.height;
+    }
+  }
+
+  function initiateRace() {
+    readRulesFromUI();
+    if (state.players.length < 2) {
+      showToast("⚠️ Se necesitan mínimo 2 jugadores para iniciar la carrera.");
+      return;
+    }
+    if (state.gameMode === "multi" && state.inRoom) {
+      if (!net.isHost) {
+        showToast("⏳ Esperando a que el anfitrión inicie la carrera.");
+        return;
+      }
+      if (!state.players.every(p => p.ready)) {
+        showToast("⚠️ Todos los jugadores deben marcar «Listo» antes de empezar.");
+        return;
+      }
+    }
+
+    const map = getMap(state.selectedMapId);
+    const pool = buildQuestionPool();
+
+    const obstacles = [];
+    if (state.config.obstaclesEnabled) {
+      const count = 2 + Math.min(3, map.diffNum); // 3 to 5 obstacles per lane
+      for (let lane = 0; lane < state.players.length; lane++) {
+        for (let k = 1; k <= count; k++) {
+          obstacles.push({
+            lane,
+            pct: (k / (count + 1)) * 0.92 + (Math.random() * 0.04 - 0.02),
+            destroyed: false,
+            jumped: false
+          });
+        }
+      }
+    }
+
+    const snapshot = {
+      mapId: state.selectedMapId,
+      config: { ...state.config },
+      questionIds: pool.map(q => q.id),
+      obstacles,
+      racers: state.players.map((p, idx) => {
+        const ch = getChar(p.charId);
+        return {
+          idx,
+          id: p.id,
+          clientId: p.clientId,
+          name: p.name,
+          isBot: p.isBot,
+          charId: p.charId,
+          score: 0,
+          visualPct: 0,
+          targetPct: 0,
+          correct: 0,
+          wrong: 0,
+          abilityLeft: ch.ability.uses,
+          anim: "idle",
+          animTimer: 0,
+          jumping: 0,
+          boosted: false,
+          afterimages: []
+        };
+      })
+    };
+
+    if (state.inRoom && net.isHost) {
+      net.send("START_RACE", snapshot);
+    }
+    startRaceFromSnapshot(snapshot);
+  }
+
+  function startRaceFromSnapshot(snap) {
+    audio.init();
+    const map = getMap(snap.mapId);
+    audio.startMusic(map);
+
+    state.race = {
+      map,
+      config: snap.config,
+      racers: snap.racers,
+      obstacles: snap.obstacles,
+      questionQueue: snap.questionIds.map(id => QUESTION_BANK.find(q => q.id === id)).filter(Boolean),
+      qPointer: 0,
+      turnIdx: 0,
+      round: 1,
+      currentQ: null,
+      eliminatedOpts: [],
+      abilityActive: null, // Active ability object for current turn
+      secondChanceUsed: false,
+      timeLeft: snap.config.timeLimit,
+      maxTime: snap.config.timeLimit,
+      timerHandle: null,
+      botHandle: null,
+      locked: false,
+      finished: false,
+      scrollX: 0,
+      particles: [],
+      floatTexts: []
+    };
+
+    switchScreen("game");
+    resizeRaceCanvas();
+    document.getElementById("hud-map-name").textContent = `${map.name} (${map.diffLabel})`;
+    document.getElementById("hud-goal").textContent = snap.config.goalPoints;
+
+    const roomChip = document.getElementById("hud-room-chip");
+    if (state.inRoom && net.roomCode) {
+      roomChip.style.display = "inline-flex";
+      document.getElementById("hud-room-code").textContent = net.roomCode;
+    } else {
+      roomChip.style.display = "none";
+    }
+
+    loadTurn();
+  }
+
+  function isMyTurn() {
+    const r = state.race;
+    if (!r) return false;
+    const active = r.racers[r.turnIdx];
+    if (active.isBot) return false;
+    if (state.gameMode === "multi" && state.inRoom) {
+      return active.clientId === net.clientId;
+    }
+    return true;
+  }
+
+  function loadTurn() {
+    const r = state.race;
+    if (!r || r.finished) return;
+
+    clearInterval(r.timerHandle);
+    clearTimeout(r.botHandle);
+
+    if (r.qPointer >= r.questionQueue.length) {
+      r.questionQueue = shuffle(r.questionQueue);
+      r.qPointer = 0;
+    }
+    r.currentQ = r.questionQueue[r.qPointer++];
+    r.eliminatedOpts = [];
+    r.abilityActive = null;
+    r.secondChanceUsed = false;
+    r.locked = false;
+    r.maxTime = r.config.timeLimit;
+    r.timeLeft = r.config.timeLimit;
+
+    renderScoreboard();
+    renderQuestionUI();
+    startTurnTimer();
+
+    const active = r.racers[r.turnIdx];
+    if (active.isBot && (!state.inRoom || net.isHost)) {
+      scheduleBotTurn(active);
+    }
+  }
+
+  function renderScoreboard() {
+    const r = state.race;
+    document.getElementById("hud-round").textContent = r.round;
+    const sb = document.getElementById("mini-scoreboard");
+    sb.innerHTML = "";
+    r.racers.forEach((p, idx) => {
+      const ch = getChar(p.charId);
+      const pct = Math.min(100, Math.round((p.score / r.config.goalPoints) * 100));
+      const card = document.createElement("div");
+      card.className = "score-card" + (idx === r.turnIdx ? " active-turn" : "");
+      card.innerHTML = `
+        <div class="score-card-top">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span class="score-dot" style="background:${ch.color};box-shadow:0 0 8px ${ch.color};"></span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${idx === r.turnIdx ? "👑 " : ""}${p.name}</span>
+          </div>
+          <span style="color:${ch.color};font-weight:900;">${p.score}/${r.config.goalPoints}</span>
+        </div>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" style="width:${pct}%;background:linear-gradient(90deg, ${ch.color}, ${ch.accent});"></div>
+        </div>
+      `;
+      sb.appendChild(card);
+    });
+  }
+
+  function renderQuestionUI() {
+    const r = state.race;
+    const q = r.currentQ;
+    const active = r.racers[r.turnIdx];
+    const ch = getChar(active.charId);
+    const tier = SPEED_TIERS[q.pts] || SPEED_TIERS[10];
+    const canAct = isMyTurn() && !r.locked;
+
+    const turnBadge = document.getElementById("q-turn-badge");
+    turnBadge.textContent = `🥷 TURNO DE: ${active.name.toUpperCase()} (${ch.name.split(" ")[0]})`;
+    turnBadge.style.background = ch.color;
+
+    document.getElementById("q-cat-badge").textContent = q.cat.toUpperCase();
+    const ptsBadge = document.getElementById("q-pts-badge");
+    ptsBadge.textContent = `+${q.pts} PTS • ${tier.label}`;
+    ptsBadge.style.color = tier.color;
+    ptsBadge.style.borderColor = tier.color;
+
+    document.getElementById("q-text").textContent = q.q;
+    const hintBox = document.getElementById("q-hint-box");
+    hintBox.style.display = "none";
+    hintBox.textContent = "";
+
+    // Render 4 options
+    const grid = document.getElementById("options-grid");
+    grid.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.dataset.idx = i;
+      btn.disabled = !canAct;
+      btn.innerHTML = `<span class="opt-key">${letters[i]}</span><span>${opt}</span>`;
+      btn.onclick = () => {
+        if (!isMyTurn() || r.locked) return;
+        if (state.inRoom && !net.isHost) {
+          net.send("SUBMIT_ANSWER", { optionIndex: i });
+        } else {
+          handleAnswerSubmission(i, false);
+        }
+      };
+      grid.appendChild(btn);
+    });
+
+    // Ability Button
+    const abBtn = document.getElementById("btn-use-ability");
+    if (!r.config.abilitiesEnabled) {
+      abBtn.style.display = "none";
+    } else {
+      abBtn.style.display = "inline-flex";
+      abBtn.textContent = `${ch.ability.icon} ${ch.ability.name} (${active.abilityLeft})`;
+      abBtn.title = ch.ability.desc;
+      abBtn.disabled = !canAct || active.abilityLeft <= 0 || !!r.abilityActive;
+    }
+
+    // Reset feedback strip
+    const fb = document.getElementById("feedback-strip");
+    fb.className = "feedback-strip";
+    document.getElementById("btn-next-turn").style.display = "none";
+    document.getElementById("feedback-text").textContent = active.isBot
+      ? `🤖 ${active.name} está analizando la pregunta...`
+      : (canAct ? `💡 ${ch.ability.icon} ${ch.ability.name}: ${ch.ability.desc}` : `⏳ Esperando la respuesta de ${active.name}...`);
+
+    updateTimerVisual();
+  }
+
+  function startTurnTimer() {
+    const r = state.race;
+    clearInterval(r.timerHandle);
+    r.timerHandle = setInterval(() => {
+      if (!state.race || r.locked || r.finished) return;
+      r.timeLeft = Math.max(0, +(r.timeLeft - 0.2).toFixed(1));
+      updateTimerVisual();
+      if (r.timeLeft <= 5 && r.timeLeft > 0 && Math.abs(r.timeLeft - Math.round(r.timeLeft)) < 0.15) {
+        audio.sfxTick();
+      }
+      if (r.timeLeft <= 0) {
+        clearInterval(r.timerHandle);
+        if (!state.inRoom || net.isHost) {
+          handleAnswerSubmission(-1, false); // Timeout
+        }
+      }
+    }, 200);
+  }
+
+  function updateTimerVisual() {
+    const r = state.race;
+    if (!r) return;
+    const numEl = document.getElementById("timer-num");
+    const circle = document.getElementById("timer-circle");
+    const wrap = document.getElementById("timer-wrap");
+    const ratio = Math.max(0, Math.min(1, r.timeLeft / r.maxTime));
+    const dash = 188.5 * (1 - ratio);
+    numEl.textContent = Math.ceil(r.timeLeft);
+    circle.style.strokeDashoffset = dash;
+    if (r.timeLeft <= 5) {
+      circle.style.stroke = "var(--crimson)";
+      wrap.classList.add("timer-danger");
+    } else if (r.timeLeft <= r.maxTime * 0.45) {
+      circle.style.stroke = "#ff9a1f";
+      wrap.classList.remove("timer-danger");
+    } else {
+      circle.style.stroke = "var(--green)";
+      wrap.classList.remove("timer-danger");
+    }
+  }
+
+  function activateActivePlayerAbility(fromRemote=false) {
+    const r = state.race;
+    if (!r || r.locked || !r.config.abilitiesEnabled) return;
+    if (!fromRemote && state.inRoom && !net.isHost) {
+      net.send("USE_ABILITY", {});
+      return;
+    }
+    const active = r.racers[r.turnIdx];
+    const ch = getChar(active.charId);
+    if (active.abilityLeft <= 0 || r.abilityActive) return;
+
+    active.abilityLeft--;
+    r.abilityActive = ch.ability;
+    audio.sfxAbility();
+    triggerFlash("flash-chakra");
+    spawnChakraBurst(active, ch.accent, 26);
+    addFloatText(active, `${ch.ability.icon} ${ch.ability.name.toUpperCase()}!`, ch.accent);
+
+    // Immediate ability effects
+    const q = r.currentQ;
+    let eliminated = [];
+    let showHint = false;
+    let extraSec = 0;
+
+    if (ch.ability.eliminate) {
+      const wrongs = [0,1,2,3].filter(i => i !== q.ans && !r.eliminatedOpts.includes(i));
+      eliminated = shuffle(wrongs).slice(0, ch.ability.eliminate);
+      r.eliminatedOpts.push(...eliminated);
+    }
+    if (ch.ability.type === "eliminate_hint" || ch.ability.type === "freeze_hint") {
+      showHint = true;
+    }
+    if (ch.ability.extraSec) {
+      extraSec = ch.ability.extraSec;
+      r.timeLeft += extraSec;
+      r.maxTime = Math.max(r.maxTime, r.timeLeft);
+    }
+
+    applyAbilityUI(eliminated, showHint, extraSec, ch);
+
+    if (state.inRoom && net.isHost) {
+      net.send("RACE_EVENT", {
+        kind: "ABILITY",
+        abilityLeft: active.abilityLeft,
+        eliminated,
+        showHint,
+        extraSec
+      });
+    }
+  }
+
+  function applyAbilityUI(eliminated, showHint, extraSec, ch) {
+    const r = state.race;
+    const active = r.racers[r.turnIdx];
+    const abBtn = document.getElementById("btn-use-ability");
+    abBtn.textContent = `${ch.ability.icon} ${ch.ability.name} (${active.abilityLeft})`;
+    abBtn.disabled = true;
+
+    eliminated.forEach(idx => {
+      const b = document.querySelector(`.opt-btn[data-idx="${idx}"]`);
+      if (b) { b.classList.add("opt-eliminated"); b.disabled = true; }
+    });
+    if (showHint && r.currentQ) {
+      const hb = document.getElementById("q-hint-box");
+      hb.style.display = "block";
+      hb.textContent = `👁️ PISTA SHINOBI: ${r.currentQ.hint}`;
+    }
+    if (extraSec > 0) updateTimerVisual();
+    showToast(`${ch.ability.icon} ${active.name} activó ${ch.ability.name}!`);
+  }
+
+  function handleAnswerSubmission(optionIdx, fromRemote=false) {
+    const r = state.race;
+    if (!r || r.locked || r.finished) return;
+
+    const active = r.racers[r.turnIdx];
+    const ch = getChar(active.charId);
+    const q = r.currentQ;
+    const isCorrect = optionIdx === q.ans;
+
+    // Kakashi Copia Ninja: second chance on wrong answer!
+    if (!isCorrect && optionIdx !== -1 && r.abilityActive && r.abilityActive.type === "second_chance" && !r.secondChanceUsed) {
+      r.secondChanceUsed = true;
+      const btn = document.querySelector(`.opt-btn[data-idx="${optionIdx}"]`);
+      if (btn) { btn.classList.add("opt-wrong"); btn.disabled = true; }
+      audio.sfxAbility();
+      addFloatText(active, "⚡ COPIA NINJA: ¡REINTENTA!", "#38bdf8");
+      document.getElementById("feedback-text").textContent = "⚡ Copia Ninja activada: ¡Esa opción era incorrecta, elige otra!";
+      if (state.inRoom && net.isHost) {
+        net.send("RACE_EVENT", { kind: "SECOND_CHANCE", wrongIdx: optionIdx });
+      }
+      return;
+    }
+
+    r.locked = true;
+    clearInterval(r.timerHandle);
+    clearTimeout(r.botHandle);
+
+    let gainedPts = 0;
+    let specialMsg = "";
+
+    if (isCorrect) {
+      active.correct++;
+      gainedPts = q.pts;
+      if (r.abilityActive) {
+        if (r.abilityActive.type === "double_smash") {
+          gainedPts *= 2;
+          specialMsg = " (🌸 x2 Shannaro!)";
+          // Smash obstacles ahead in this lane!
+          r.obstacles.forEach(o => { if (o.lane === active.idx) o.destroyed = true; });
+        } else if (r.abilityActive.bonus) {
+          gainedPts += r.abilityActive.bonus;
+          specialMsg = ` (${r.abilityActive.icon} +${r.abilityActive.bonus} bonus!)`;
+        }
+      }
+      active.score += gainedPts;
+      active.targetPct = Math.min(1, active.score / r.config.goalPoints);
+      active.anim = "run";
+      active.animTimer = 1.65;
+      active.boosted = gainedPts >= 15;
+      audio.sfxCorrect();
+      triggerFlash("flash-green");
+      spawnChakraBurst(active, "#16e07b", gainedPts >= 20 ? 34 : 18);
+      addFloatText(active, `+${gainedPts} PTS!${specialMsg}`, "#16e07b");
+    } else {
+      active.wrong++;
+      // Gaara Sand Shield or Madara Susanoo protects on failure!
+      if (r.abilityActive && (r.abilityActive.type === "shield" || r.abilityActive.type === "susanoo")) {
+        gainedPts = 5;
+        active.score += 5;
+        active.targetPct = Math.min(1, active.score / r.config.goalPoints);
+        active.anim = "run";
+        active.animTimer = 1.1;
+        specialMsg = ` (${r.abilityActive.icon} Protección: +5 pts)`;
+        audio.sfxAbility();
+        triggerFlash("flash-chakra");
+        addFloatText(active, "🛡️ PROTEGIDO +5 PTS", "#eab308");
+      } else {
+        active.anim = "defeat";
+        active.animTimer = 1.3;
+        audio.sfxWrong();
+        triggerFlash("flash-red");
+        spawnChakraBurst(active, "#ff2a4b", 14);
+        addFloatText(active, optionIdx === -1 ? "⏱️ TIEMPO AGOTADO" : "💨 FALLO", "#ff2a4b");
+      }
+    }
+
+    // Broadcast authoritative turn result if host
+    if (state.inRoom && net.isHost) {
+      net.send("RACE_EVENT", {
+        kind: "TURN_RESULT",
+        optionIdx,
+        correctIdx: q.ans,
+        isCorrect,
+        gainedPts,
+        specialMsg,
+        newScore: active.score,
+        correctCount: active.correct,
+        wrongCount: active.wrong
+      });
+    }
+
+    showTurnFeedbackUI(optionIdx, q.ans, isCorrect, gainedPts, specialMsg, q.exp);
+    renderScoreboard();
+
+    // Check victory condition!
+    const won = active.score >= r.config.goalPoints;
+    const delay = won ? 1850 : 2100;
+    r.nextTimer = setTimeout(() => {
+      if (!state.race || r.finished) return;
+      if (won) {
+        finishRace(active);
+      } else {
+        advanceToNextTurn();
+      }
+    }, delay);
+  }
+
+  function showTurnFeedbackUI(optionIdx, correctIdx, isCorrect, gainedPts, specialMsg, explanation) {
+    document.querySelectorAll(".opt-btn").forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === correctIdx) b.classList.add("opt-correct");
+      else if (idx === optionIdx && !isCorrect) b.classList.add("opt-wrong");
+    });
+    document.getElementById("btn-use-ability").disabled = true;
+
+    const fb = document.getElementById("feedback-strip");
+    fb.className = "feedback-strip " + (isCorrect ? "fb-ok" : "fb-bad");
+    const statusText = isCorrect
+      ? `✅ ¡CORRECTO! +${gainedPts} pts${specialMsg} — ${explanation}`
+      : `${optionIdx === -1 ? "⏱️ ¡Tiempo agotado!" : "❌ Incorrecto."}${specialMsg} ${explanation}`;
+    document.getElementById("feedback-text").textContent = statusText;
+    if (!state.inRoom || net.isHost) {
+      document.getElementById("btn-next-turn").style.display = "inline-flex";
+    }
+  }
+
+  function advanceToNextTurn() {
+    const r = state.race;
+    if (!r || r.finished) return;
+    clearTimeout(r.nextTimer);
+    r.turnIdx = (r.turnIdx + 1) % r.racers.length;
+    if (r.turnIdx === 0) r.round++;
+    if (state.inRoom && net.isHost) {
+      net.send("RACE_EVENT", { kind: "NEXT_TURN", turnIdx: r.turnIdx, round: r.round, qPointer: r.qPointer });
+    }
+    loadTurn();
+  }
+
+  function applyRemoteRaceEvent(ev) {
+    const r = state.race;
+    if (!r) return;
+    const active = r.racers[r.turnIdx];
+    const ch = getChar(active.charId);
+
+    if (ev.kind === "ABILITY") {
+      active.abilityLeft = ev.abilityLeft;
+      r.abilityActive = ch.ability;
+      audio.sfxAbility();
+      triggerFlash("flash-chakra");
+      spawnChakraBurst(active, ch.accent, 22);
+      addFloatText(active, `${ch.ability.icon} ${ch.ability.name.toUpperCase()}!`, ch.accent);
+      if (ev.extraSec) { r.timeLeft += ev.extraSec; r.maxTime = Math.max(r.maxTime, r.timeLeft); }
+      applyAbilityUI(ev.eliminated, ev.showHint, ev.extraSec, ch);
+    } else if (ev.kind === "SECOND_CHANCE") {
+      const btn = document.querySelector(`.opt-btn[data-idx="${ev.wrongIdx}"]`);
+      if (btn) { btn.classList.add("opt-wrong"); btn.disabled = true; }
+      audio.sfxAbility();
+      addFloatText(active, "⚡ COPIA NINJA!", "#38bdf8");
+    } else if (ev.kind === "TURN_RESULT") {
+      r.locked = true;
+      clearInterval(r.timerHandle);
+      active.score = ev.newScore;
+      active.correct = ev.correctCount;
+      active.wrong = ev.wrongCount;
+      active.targetPct = Math.min(1, active.score / r.config.goalPoints);
+      active.anim = ev.gainedPts > 0 ? "run" : "defeat";
+      active.animTimer = 1.5;
+      active.boosted = ev.gainedPts >= 15;
+      if (ev.isCorrect) { audio.sfxCorrect(); triggerFlash("flash-green"); spawnChakraBurst(active, "#16e07b", 22); }
+      else { audio.sfxWrong(); triggerFlash("flash-red"); }
+      addFloatText(active, ev.gainedPts > 0 ? `+${ev.gainedPts} PTS!` : "💨 FALLO", ev.gainedPts > 0 ? "#16e07b" : "#ff2a4b");
+      showTurnFeedbackUI(ev.optionIdx, ev.correctIdx, ev.isCorrect, ev.gainedPts, ev.specialMsg, r.currentQ.exp);
+      renderScoreboard();
+      if (active.score >= r.config.goalPoints) {
+        setTimeout(() => finishRace(active), 1850);
+      }
+    } else if (ev.kind === "NEXT_TURN") {
+      r.turnIdx = ev.turnIdx;
+      r.round = ev.round;
+      r.qPointer = ev.qPointer;
+      loadTurn();
+    }
+  }
+
+  function scheduleBotTurn(bot) {
+    const r = state.race;
+    const thinkMs = 1500 + Math.random() * 1100;
+    // Smartly decide if bot uses its ninja ability
+    if (r.config.abilitiesEnabled && bot.abilityLeft > 0 && Math.random() < 0.28) {
+      setTimeout(() => {
+        if (state.race === r && !r.locked && r.racers[r.turnIdx] === bot) {
+          activateActivePlayerAbility(false);
+        }
+      }, 750);
+    }
+    r.botHandle = setTimeout(() => {
+      if (state.race !== r || r.locked || r.finished) return;
+      const q = r.currentQ;
+      // Bot accuracy scales smoothly (62% to 78%) so races are super exciting!
+      const acc = 0.78 - (q.diff - 1) * 0.04;
+      const pickCorrect = Math.random() < acc;
+      let choice = q.ans;
+      if (!pickCorrect) {
+        const avail = [0,1,2,3].filter(i => i !== q.ans && !r.eliminatedOpts.includes(i));
+        choice = avail[Math.floor(Math.random() * avail.length)] ?? q.ans;
+      }
+      handleAnswerSubmission(choice, false);
+    }, thinkMs);
+  }
+
+  function triggerFlash(cls) {
+    const fl = document.getElementById("track-flash");
+    fl.className = "track-flash " + cls;
+    clearTimeout(fl._t);
+    fl._t = setTimeout(() => fl.className = "track-flash", 380);
+  }
+
+  function spawnChakraBurst(racer, color, count) {
+    const r = state.race;
+    if (!r) return;
+    const pos = getRacerScreenPos(racer);
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 145;
+      r.particles.push({
+        x: pos.x, y: pos.y - 10,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20,
+        life: 0.55 + Math.random() * 0.45, maxLife: 1.0,
+        size: 2.5 + Math.random() * 4, color
+      });
+    }
+  }
+
+  function addFloatText(racer, text, color) {
+    const r = state.race;
+    if (!r) return;
+    const pos = getRacerScreenPos(racer);
+    r.floatTexts.push({ x: pos.x, y: pos.y - 44, text, color, life: 1.55, maxLife: 1.55 });
+  }
+
+  function getRacerScreenPos(racer) {
+    const w = raceCanvas.width, h = raceCanvas.height;
+    const startX = Math.max(66, w * 0.08);
+    const finishX = w - Math.max(68, w * 0.08);
+    const trackTop = h * 0.43;
+    const laneH = (h - trackTop) / (state.race ? state.race.racers.length : 2);
+    return {
+      x: startX + racer.visualPct * (finishX - startX),
+      y: trackTop + laneH * (racer.idx + 0.62)
+    };
+  }
+
+  // =========================================================================
+  // 13. MAIN 60 FPS RACE CANVAS RENDER LOOP
+  // =========================================================================
+  let lastFrameMs = performance.now();
+  function renderRaceLoop(nowMs) {
+    const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
+    lastFrameMs = nowMs;
+    const t = nowMs / 1000;
+
+    if (state.screen === "game" && state.race) {
+      const r = state.race;
+      const w = raceCanvas.width, h = raceCanvas.height;
+      const startX = Math.max(66, w * 0.08);
+      const finishX = w - Math.max(68, w * 0.08);
+      const trackTop = h * 0.43;
+      const laneH = (h - trackTop) / r.racers.length;
+
+      // Subtle ambient scroll
+      const anyoneRunning = r.racers.some(p => p.anim === "run");
+      r.scrollX += dt * (anyoneRunning ? 95 : 18);
+
+      // 1. Background + Lanes
+      drawMapBackground(raceCtx, r.map.id, w, h, r.scrollX, t, r.racers.length);
+
+      // 2. Progress distance ticks (25%, 50%, 75%)
+      raceCtx.fillStyle = "rgba(255,255,255,0.22)";
+      raceCtx.font = "bold 10px sans-serif";
+      raceCtx.textAlign = "center";
+      [0.25, 0.5, 0.75].forEach(p => {
+        const mx = startX + p * (finishX - startX);
+        raceCtx.fillRect(mx, trackTop, 1.5, h - trackTop);
+        raceCtx.fillText(Math.round(p * 100) + "%", mx, trackTop + 12);
+      });
+
+      // 3. Start Line & Checkered Finish Line!
+      raceCtx.fillStyle = "rgba(255,255,255,0.72)";
+      raceCtx.fillRect(startX - 2, trackTop, 4, h - trackTop);
+      raceCtx.fillStyle = "#fff";
+      raceCtx.fillText("SALIDA", startX, trackTop - 6);
+
+      // Checkered Finish Gate
+      const sq = 8;
+      for (let ry = trackTop; ry < h; ry += sq) {
+        const row = Math.floor((ry - trackTop) / sq);
+        raceCtx.fillStyle = row % 2 === 0 ? "#fff" : "#111";
+        raceCtx.fillRect(finishX, ry, sq, sq);
+        raceCtx.fillStyle = row % 2 === 0 ? "#111" : "#fff";
+        raceCtx.fillRect(finishX + sq, ry, sq, sq);
+      }
+      // Glowing META Banner
+      raceCtx.fillStyle = "#ff6a00";
+      raceCtx.fillRect(finishX - 18, trackTop - 22, 54, 18);
+      raceCtx.fillStyle = "#fff";
+      raceCtx.font = "900 11px sans-serif";
+      raceCtx.fillText("🏁 META", finishX + 9, trackTop - 9);
+
+      // 4. Obstacles
+      r.obstacles.forEach(obs => {
+        const ox = startX + obs.pct * (finishX - startX);
+        const oy = trackTop + laneH * (obs.lane + 0.74);
+        drawObstacle(raceCtx, r.map.obstacleType, ox, oy, obs.destroyed);
+      });
+
+      // 5. Update & Draw All Racers
+      const spriteScale = Math.max(0.75, Math.min(1.18, laneH / 58));
+      r.racers.forEach((p, idx) => {
+        const ch = getChar(p.charId);
+        const diff = p.targetPct - p.visualPct;
+
+        if (Math.abs(diff) > 0.0015) {
+          const stepPct = Math.sign(diff) * Math.max(0.002, Math.abs(diff) * dt * 4.5);
+          p.visualPct = Math.abs(stepPct) > Math.abs(diff) ? p.targetPct : p.visualPct + stepPct;
+          p.anim = "run";
+
+          // Afterimage trail for fast advances!
+          if (p.boosted && Math.random() < 0.45) {
+            const pos = getRacerScreenPos(p);
+            p.afterimages.push({ x: pos.x, y: pos.y, alpha: 0.48 });
+          }
+
+          // Check obstacle jump!
+          r.obstacles.forEach(obs => {
+            if (obs.lane === idx && !obs.destroyed && !obs.jumped && Math.abs(p.visualPct - obs.pct) < 0.03) {
+              obs.jumped = true;
+              p.jumping = 0.55;
+              audio.sfxJump();
+              spawnChakraBurst(p, ch.color, 8);
+            }
+          });
+        } else if (p.animTimer > 0) {
+          p.animTimer -= dt;
+          if (p.animTimer <= 0) {
+            p.anim = "idle";
+            p.boosted = false;
+          }
+        }
+
+        if (p.jumping > 0) p.jumping = Math.max(0, p.jumping - dt);
+
+        const pos = getRacerScreenPos(p);
+
+        // Active turn spotlight ring
+        if (idx === r.turnIdx) {
+          raceCtx.save();
+          raceCtx.strokeStyle = ch.accent;
+          raceCtx.lineWidth = 2.5;
+          raceCtx.beginPath();
+          raceCtx.ellipse(pos.x, pos.y + 18 * spriteScale, 24 * spriteScale, 7 * spriteScale, 0, 0, Math.PI*2);
+          raceCtx.stroke();
+          raceCtx.restore();
+        }
+
+        // Draw afterimages
+        p.afterimages = p.afterimages.filter(ai => {
+          ai.alpha -= dt * 1.8;
+          if (ai.alpha <= 0) return false;
+          raceCtx.save();
+          raceCtx.globalAlpha = ai.alpha;
+          drawNinjaSprite(raceCtx, ch, ai.x, ai.y, spriteScale, "run", t);
+          raceCtx.restore();
+          return true;
+        });
+
+        // Jump arc calculation
+        const jumpNorm = p.jumping > 0 ? Math.sin((p.jumping / 0.55) * Math.PI) : 0;
+        drawNinjaSprite(raceCtx, ch, pos.x, pos.y, spriteScale, p.anim, t + idx * 0.5, {
+          aura: idx === r.turnIdx || p.boosted,
+          auraColor: p.boosted ? "#ffd000" : ch.color,
+          boosted: p.boosted,
+          jumping: p.jumping > 0,
+          jumpHeight: jumpNorm * 32,
+          jumpSpin: p.jumping > 0 ? (1 - p.jumping / 0.55) * Math.PI * 2 : 0
+        });
+
+        // Nameplate above head
+        raceCtx.save();
+        raceCtx.font = "800 11px sans-serif";
+        const label = `${p.name} (${p.score})`;
+        const tw = raceCtx.measureText(label).width + 12;
+        raceCtx.fillStyle = "rgba(8,11,20,0.8)";
+        raceCtx.beginPath(); raceCtx.roundRect(pos.x - tw/2, pos.y - 46 * spriteScale - jumpNorm*32, tw, 17, 6); raceCtx.fill();
+        raceCtx.strokeStyle = ch.color; raceCtx.lineWidth = 1.2; raceCtx.stroke();
+        raceCtx.fillStyle = "#fff"; raceCtx.textAlign = "center";
+        raceCtx.fillText(label, pos.x, pos.y - 34 * spriteScale - jumpNorm*32);
+        raceCtx.restore();
+      });
+
+      // 6. Particles
+      r.particles = r.particles.filter(pt => {
+        pt.life -= dt;
+        if (pt.life <= 0) return false;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 120 * dt;
+        raceCtx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        raceCtx.fillStyle = pt.color;
+        raceCtx.beginPath(); raceCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); raceCtx.fill();
+        raceCtx.globalAlpha = 1;
+        return true;
+      });
+
+      // 7. Floating point/jutsu popups
+      r.floatTexts = r.floatTexts.filter(ft => {
+        ft.life -= dt;
+        if (ft.life <= 0) return false;
+        ft.y -= 30 * dt;
+        raceCtx.save();
+        raceCtx.globalAlpha = Math.min(1, ft.life * 1.4);
+        raceCtx.font = "900 15px sans-serif";
+        raceCtx.textAlign = "center";
+        raceCtx.lineWidth = 3.5;
+        raceCtx.strokeStyle = "#000";
+        raceCtx.strokeText(ft.text, ft.x, ft.y);
+        raceCtx.fillStyle = ft.color;
+        raceCtx.fillText(ft.text, ft.x, ft.y);
+        raceCtx.restore();
+        return true;
+      });
+    }
+
+    requestAnimationFrame(renderRaceLoop);
+  }
+  requestAnimationFrame(renderRaceLoop);
+
+  // =========================================================================
+  // 14. SPECTACULAR VICTORY SCREEN & CONFETTI CELEBRATION
+  // =========================================================================
+  const vicCanvas = document.getElementById("victory-canvas");
+  const vicCtx = vicCanvas.getContext("2d");
+  let victoryState = null;
+
+  function finishRace(winner) {
+    const r = state.race;
+    if (!r || r.finished) return;
+    r.finished = true;
+    clearInterval(r.timerHandle);
+    clearTimeout(r.botHandle);
+    clearTimeout(r.nextTimer);
+
+    audio.stopMusic();
+    audio.sfxVictory();
+
+    const sorted = r.racers.slice().sort((a, b) => b.score - a.score || b.correct - a.correct);
+    const wChar = getChar(winner.charId);
+
+    document.getElementById("victory-winner-name").textContent = `¡${winner.name.toUpperCase()} (${wChar.name}) GANA!`;
+    document.getElementById("victory-subtitle").textContent = `Conquistó ${r.map.name} en ${r.round} rondas con ${winner.score} puntos.`;
+
+    const tbody = document.getElementById("victory-standings-body");
+    tbody.innerHTML = "";
+    const medals = ["🥇 1°", "🥈 2°", "🥉 3°", "4°"];
+    sorted.forEach((p, idx) => {
+      const ch = getChar(p.charId);
+      const total = p.correct + p.wrong;
+      const acc = total > 0 ? Math.round((p.correct / total) * 100) : 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>${medals[idx] || (idx+1)+"°"}</b></td>
+        <td>${p.name}</td>
+        <td style="color:${ch.color};font-weight:800;">${ch.name}</td>
+        <td><b>${p.score} pts</b></td>
+        <td style="color:var(--green);font-weight:700;">${p.correct}</td>
+        <td style="color:var(--crimson);font-weight:700;">${p.wrong}</td>
+        <td>${acc}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    victoryState = {
+      winnerChar: wChar,
+      mapId: r.map.id,
+      confetti: Array.from({ length: 90 }, () => ({
+        x: Math.random(), y: Math.random() - 1,
+        vy: 0.16 + Math.random() * 0.25, vx: (Math.random() - 0.5) * 0.12,
+        size: 5 + Math.random() * 6,
+        color: ["#ffd000", "#ff6a00", "#00d4ff", "#16e07b", "#ff4f9a", "#a855f7"][Math.floor(Math.random()*6)],
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 6
+      }))
+    };
+
+    switchScreen("victory");
+    vicCanvas.width = vicCanvas.clientWidth || 900;
+    vicCanvas.height = 290;
+  }
+
+  function renderVictoryLoop(nowMs) {
+    const t = nowMs / 1000;
+    if (state.screen === "victory" && victoryState) {
+      const w = vicCanvas.width, h = vicCanvas.height;
+      drawMapBackground(vicCtx, victoryState.mapId, w, h, t * 25, t, 0);
+
+      // Dark dramatic vignette + rotating golden sunbeams
+      vicCtx.fillStyle = "rgba(8, 10, 22, 0.5)";
+      vicCtx.fillRect(0, 0, w, h);
+
+      vicCtx.save();
+      vicCtx.translate(w / 2, h * 0.56);
+      vicCtx.rotate(t * 0.35);
+      for (let i = 0; i < 12; i++) {
+        vicCtx.rotate(Math.PI / 6);
+        vicCtx.fillStyle = "rgba(255, 208, 0, 0.08)";
+        vicCtx.beginPath(); vicCtx.moveTo(0, 0); vicCtx.lineTo(-26, -340); vicCtx.lineTo(26, -340); vicCtx.closePath(); vicCtx.fill();
+      }
+      vicCtx.restore();
+
+      // Podium glow
+      const pod = vicCtx.createRadialGradient(w/2, h*0.8, 10, w/2, h*0.8, 110);
+      pod.addColorStop(0, victoryState.winnerChar.color + "aa");
+      pod.addColorStop(1, "rgba(0,0,0,0)");
+      vicCtx.fillStyle = pod;
+      vicCtx.beginPath(); vicCtx.ellipse(w/2, h*0.8, 110, 28, 0, 0, Math.PI*2); vicCtx.fill();
+
+      // Winning Ninja Center Stage 2.7x Scale!
+      drawNinjaSprite(vicCtx, victoryState.winnerChar, w / 2, h * 0.64, 2.7, "victory", t, { aura: true, auraColor: "#ffd000" });
+
+      // Confetti shower
+      victoryState.confetti.forEach(c => {
+        c.y += c.vy * 0.016;
+        c.x += c.vx * 0.016;
+        c.rot += c.vr * 0.016;
+        if (c.y > 1.1) { c.y = -0.1; c.x = Math.random(); }
+        vicCtx.save();
+        vicCtx.translate(c.x * w, c.y * h);
+        vicCtx.rotate(c.rot);
+        vicCtx.fillStyle = c.color;
+        vicCtx.fillRect(-c.size/2, -c.size/3, c.size, c.size*0.66);
+        vicCtx.restore();
+      });
+    }
+    requestAnimationFrame(renderVictoryLoop);
+  }
+  requestAnimationFrame(renderVictoryLoop);
+
+  // =========================================================================
+  // 15. ENCYCLOPEDIA LIVE ANIMATION MODAL
+  // =========================================================================
+  let encAnim = "idle";
+  let encCards = [];
+
+  function openEncyclopedia() {
+    audio.sfxClick();
+    const grid = document.getElementById("encyclopedia-grid");
+    grid.innerHTML = "";
+    encCards = [];
+    CHARACTERS.forEach(ch => {
+      const box = document.createElement("div");
+      box.style.cssText = `background:#141c33;border:1px solid ${ch.color}66;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;`;
+      const cv = document.createElement("canvas");
+      cv.width = 76; cv.height = 76;
+      cv.style.cssText = "background:#0b1020;border-radius:10px;flex-shrink:0;";
+      const info = document.createElement("div");
+      info.innerHTML = `
+        <div style="font-weight:900;color:${ch.color};font-size:0.95rem;">${ch.name}</div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:4px;">${ch.title}</div>
+        <div style="font-size:0.78rem;color:#fff;"><b>${ch.ability.icon} ${ch.ability.name}</b> (${ch.ability.uses} usos)</div>
+        <div style="font-size:0.73rem;color:#b8c7e8;line-height:1.3;margin-top:2px;">${ch.ability.desc}</div>
+      `;
+      box.appendChild(cv);
+      box.appendChild(info);
+      grid.appendChild(box);
+      encCards.push({ ctx: cv.getContext("2d"), ch });
+    });
+    document.getElementById("modal-encyclopedia").classList.add("open");
+  }
+
+  function animateEncyclopedia(nowMs) {
+    if (document.getElementById("modal-encyclopedia").classList.contains("open")) {
+      const t = nowMs / 1000;
+      encCards.forEach((item, idx) => {
+        item.ctx.clearRect(0, 0, 76, 76);
+        drawNinjaSprite(item.ctx, item.ch, 38, 50, 1.05, encAnim, t + idx * 0.25, { aura: encAnim === "victory" || encAnim === "run", boosted: encAnim === "run" });
+      });
+    }
+    requestAnimationFrame(animateEncyclopedia);
+  }
+  requestAnimationFrame(animateEncyclopedia);
+
+  // =========================================================================
+  // 16. EVENT LISTENERS (EVERY SINGLE BUTTON 100% FUNCTIONAL!)
+  // =========================================================================
+  document.getElementById("btn-play-local").onclick = () => enterSetup("local");
+  document.getElementById("btn-play-multi").onclick = () => enterSetup("multi");
+  document.getElementById("btn-back-menu").onclick = () => { audio.sfxClick(); leaveRoomUI(); switchScreen("menu"); };
+  document.getElementById("btn-open-encyclopedia").onclick = openEncyclopedia;
+  document.getElementById("btn-close-encyclopedia").onclick = () => { audio.sfxClick(); document.getElementById("modal-encyclopedia").classList.remove("open"); };
+
+  document.querySelectorAll(".enc-anim-btn").forEach(btn => {
+    btn.onclick = () => {
+      audio.sfxClick();
+      encAnim = btn.dataset.anim;
+      document.querySelectorAll(".enc-anim-btn").forEach(b => b.classList.remove("btn-cyan"));
+      btn.classList.add("btn-cyan");
+    };
+  });
+
+  document.getElementById("btn-open-settings").onclick = () => { audio.sfxClick(); document.getElementById("modal-settings").classList.add("open"); };
+  document.getElementById("btn-close-settings").onclick = () => { audio.sfxClick(); document.getElementById("modal-settings").classList.remove("open"); };
+
+  // Audio controls sync
+  function syncAudioButtons() {
+    document.getElementById("set-music").checked = audio.musicEnabled;
+    document.getElementById("set-sfx").checked = audio.sfxEnabled;
+    document.getElementById("btn-toggle-music-setup").textContent = `🎵 Música: ${audio.musicEnabled ? "ON" : "OFF"}`;
+    document.getElementById("btn-game-music").textContent = audio.musicEnabled ? "🎵 Música: ON" : "🔇 Música: OFF";
+    document.getElementById("btn-game-sfx").textContent = audio.sfxEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+  }
+  function toggleMusic() {
+    audio.musicEnabled = !audio.musicEnabled;
+    if (audio.musicEnabled) audio.startMusic(getMap(state.selectedMapId));
+    else audio.stopMusic();
+    syncAudioButtons();
+  }
+  document.getElementById("set-music").onchange = toggleMusic;
+  document.getElementById("btn-toggle-music-setup").onclick = toggleMusic;
+  document.getElementById("btn-game-music").onclick = toggleMusic;
+  document.getElementById("set-sfx").onchange = (e) => { audio.sfxEnabled = e.target.checked; syncAudioButtons(); };
+  document.getElementById("btn-game-sfx").onclick = () => { audio.sfxEnabled = !audio.sfxEnabled; syncAudioButtons(); };
+  document.getElementById("set-volume").oninput = (e) => {
+    audio.volume = Number(e.target.value) / 100;
+    document.getElementById("vol-label").textContent = e.target.value + "%";
+  };
+
+  // Player count & duplicates
+  document.querySelectorAll(".count-btn").forEach(b => {
+    b.onclick = () => { audio.sfxClick(); setPlayerCount(Number(b.dataset.count)); };
+  });
+  document.getElementById("chk-allow-dupes").onchange = (e) => {
+    state.allowDuplicates = e.target.checked;
+    renderRoster();
+    if (state.inRoom) broadcastLobbySync();
+  };
+
+  // Categories pills
+  document.querySelectorAll(".cat-pill").forEach(pill => {
+    pill.onclick = () => {
+      const activeCount = document.querySelectorAll(".cat-pill.active").length;
+      if (pill.classList.contains("active") && activeCount <= 1) {
+        showToast("⚠️ Debe quedar al menos 1 categoría activa.");
+        return;
+      }
+      audio.sfxClick();
+      pill.classList.toggle("active");
+      readRulesFromUI();
+      if (state.inRoom) broadcastLobbySync();
+    };
+  });
+
+  ["sel-goal-points", "sel-time-limit", "sel-difficulty", "chk-abilities", "chk-obstacles"].forEach(id => {
+    document.getElementById(id).onchange = () => {
+      readRulesFromUI();
+      if (state.inRoom) broadcastLobbySync();
+    };
+  });
+
+  document.getElementById("btn-reset-rules").onclick = () => {
+    audio.sfxClick();
+    const m = getMap(state.selectedMapId);
+    state.config.goalPoints = m.defaultGoal;
+    state.config.timeLimit = m.defaultTime;
+    state.config.difficulty = "map";
+    state.config.categories = ["Matemáticas", "Geografía", "Idiomas", "Ciencias"];
+    state.config.abilitiesEnabled = true;
+    state.config.obstaclesEnabled = true;
+    applyRulesToUI();
+    showToast(`✨ Reglas ajustadas a los valores óptimos de ${m.name}.`);
+    if (state.inRoom) broadcastLobbySync();
+  };
+
+  // Multiplayer Room buttons
+  document.getElementById("btn-create-room").onclick = () => {
+    audio.sfxClick();
+    const code = "KNH" + Math.floor(100 + Math.random() * 900);
+    const myName = document.getElementById("input-my-name").value.trim() || "Anfitrión";
+    net.openRoom(code, true);
+    state.inRoom = true;
+    state.players = [{ id: "p1", clientId: net.clientId, name: myName, isBot: false, charId: "naruto", ready: true }];
+    state.selectedSlotIdx = 0;
+    document.getElementById("display-room-code").textContent = code;
+    document.getElementById("room-join-create-controls").style.display = "none";
+    document.getElementById("room-active-controls").style.display = "flex";
+    renderPlayerSlots(); renderRoster();
+    showToast(`🌐 Sala ${code} creada. ¡Comparte el código o abre otra pestaña!`);
+  };
+
+  document.getElementById("btn-join-room").onclick = () => {
+    audio.sfxClick();
+    const code = document.getElementById("input-room-code").value.trim().toUpperCase();
+    if (code.length < 3) { showToast("⚠️ Ingresa un código de sala válido."); return; }
+    const myName = document.getElementById("input-my-name").value.trim() || "Invitado";
+    net.openRoom(code, false);
+    state.inRoom = true;
+    document.getElementById("display-room-code").textContent = code;
+    document.getElementById("room-join-create-controls").style.display = "none";
+    document.getElementById("room-active-controls").style.display = "flex";
+    net.send("JOIN_REQUEST", { clientId: net.clientId, name: myName });
+    showToast(`🚪 Conectando a la sala ${code}...`);
+  };
+
+  document.getElementById("btn-copy-code").onclick = () => {
+    if (!net.roomCode) return;
+    navigator.clipboard?.writeText(net.roomCode);
+    showToast(`📋 Código ${net.roomCode} copiado al portapapeles.`);
+  };
+
+  document.getElementById("btn-toggle-my-ready").onclick = () => {
+    const me = state.players.find(p => p.clientId === net.clientId);
+    if (!me) return;
+    audio.sfxClick();
+    me.ready = !me.ready;
+    document.getElementById("btn-toggle-my-ready").textContent = me.ready ? "✅ Listo" : "⏳ No Listo";
+    renderPlayerSlots();
+    broadcastLobbySync();
+  };
+
+  document.getElementById("btn-leave-room").onclick = () => {
+    audio.sfxClick();
+    leaveRoomUI();
+    state.players = [{ id: "p1", clientId: net.clientId, name: "Shinobi 1", isBot: false, charId: "naruto", ready: true }];
+    renderPlayerSlots(); renderRoster();
+    showToast("Saliste de la sala.");
+  };
+
+  // Start Race buttons
+  document.getElementById("btn-start-race-top").onclick = initiateRace;
+  document.getElementById("btn-start-race-bottom").onclick = initiateRace;
+
+  // Race screen actions
+  document.getElementById("btn-use-ability").onclick = () => activateActivePlayerAbility(false);
+  document.getElementById("btn-next-turn").onclick = () => {
+    audio.sfxClick();
+    const r = state.race;
+    if (!r) return;
+    const active = r.racers[r.turnIdx];
+    if (active.score >= r.config.goalPoints) finishRace(active);
+    else advanceToNextTurn();
+  };
+  document.getElementById("btn-exit-race").onclick = () => {
+    audio.sfxClick();
+    if (state.race) {
+      clearInterval(state.race.timerHandle);
+      clearTimeout(state.race.botHandle);
+      clearTimeout(state.race.nextTimer);
+      state.race = null;
+    }
+    switchScreen("setup");
+  };
+
+  // Victory buttons
+  document.getElementById("btn-rematch").onclick = () => { audio.sfxClick(); initiateRace(); };
+  document.getElementById("btn-victory-config").onclick = () => { audio.sfxClick(); switchScreen("setup"); audio.startMusic(getMap(state.selectedMapId)); };
+  document.getElementById("btn-victory-menu").onclick = () => { audio.sfxClick(); leaveRoomUI(); switchScreen("menu"); };
+
+  // Keyboard shortcuts during race
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key.toLowerCase() === "m") { toggleMusic(); return; }
+    if (state.screen === "game" && state.race && !state.race.locked && isMyTurn()) {
+      const k = ["1","2","3","4"].indexOf(e.key);
+      if (k !== -1 && !state.race.eliminatedOpts.includes(k)) {
+        const btn = document.querySelector(`.opt-btn[data-idx="${k}"]`);
+        if (btn && !btn.disabled) btn.click();
+      } else if (e.key.toLowerCase() === "e") {
+        document.getElementById("btn-use-ability").click();
+      }
+    }
+  });
+
+  syncAudioButtons();
+})();
+</script>
+</body>
+</html>
